@@ -1,0 +1,50 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_baseline
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+set -euo pipefail
+
+# Load the cluster-provided conda distribution.
+module load miniforge/3
+module load Gurobi/13.0.1-GCCcore-14.3.0
+
+# PBS sets this to the directory you submitted the job from.
+cd "${PBS_O_WORKDIR}"
+
+# Load secrets and any optional runtime variables from the repo-local env file.
+set -a
+source .env
+set +a
+
+# Install the Gurobi license once, if it is not already present.
+if [[ -z "${GUROBI_LICENSE_KEY:-}" ]]; then
+	echo "GUROBI_LICENSE_KEY is not set in .env" >&2
+	exit 1
+fi
+
+if [[ ! -f "$HOME/.gurobi/gurobi.lic" && ! -f "$HOME/gurobi.lic" ]]; then
+	grbgetkey "$GUROBI_LICENSE_KEY"
+fi
+
+# Activate conda from the loaded module.
+source /gpfs/easybuild/prod/software/miniforge/3/etc/profile.d/conda.sh
+
+# Match the environment name used in the project docs, or replace it with your own.
+conda activate pypsa-gb-stable
+
+# Check Python and key packages
+python -c "import pypsa; print(f'PyPSA version: {pypsa.__version__}')"
+python -c "import snakemake; print('Snakemake OK')"
+
+# Dry run to check workflow
+snakemake --cores "${PBS_NCPUS:-4}" -n -p
+
+# Generate cutouts
+snakemake -s Snakefile_cutouts --cores 1
+
+# Run active scenarios
+# (listed in config/config.yaml)
+snakemake --cores 4
