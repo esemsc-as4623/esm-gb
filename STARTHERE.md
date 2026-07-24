@@ -13,7 +13,8 @@ git clone https://github.com/andrewlyden/PyPSA-GB.git
 cd PyPSA-GB
 
 # Install conda (see: https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html)
-conda activate pypsa-gb-stable
+conda env create -f envs/pypsa-gb-demo.yaml
+conda activate pypsa-gb-demo
 
 # Install Gurobi (see: https://www.gurobi.com/academics)
 

@@ -30,10 +30,11 @@ if [[ ! -f "$HOME/.gurobi/gurobi.lic" && ! -f "$HOME/gurobi.lic" ]]; then
 fi
 
 # Activate conda from the loaded module.
-source /gpfs/easybuild/prod/software/miniforge/3/etc/profile.d/conda.sh
+source "$HOME/miniforge3/etc/profile.d/conda.sh"
 
 # Match the environment name used in the project docs, or replace it with your own.
-conda activate pypsa-gb-stable
+conda env create -f envs/pypsa-gb-demo.yaml
+conda activate pypsa-gb-demo
 
 # Check Python and key packages
 python -c "import pypsa; print(f'PyPSA version: {pypsa.__version__}')"
@@ -47,4 +48,4 @@ snakemake -s Snakefile_cutouts --cores 1
 
 # Run active scenarios
 # (listed in config/config.yaml)
-snakemake --cores 4
+snakemake --cores "${PBS_NCPUS:-4}"
