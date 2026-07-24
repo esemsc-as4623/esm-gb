@@ -26,3 +26,7 @@ temp_*
 
 # secrets / API tokens
 .env
+
+# HPC log files
+*.o*
+*.e*
