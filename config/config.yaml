@@ -36,7 +36,7 @@ run_scenarios:
   # - Historical_2012_reduced
   # - Historical_2013_reduced
   # - Historical_2014_reduced
-  # - Historical_2015_reduced
+  - Historical_2015_reduced
   # - Historical_2016_reduced
   # - Historical_2017_reduced
   # - Historical_2018_reduced

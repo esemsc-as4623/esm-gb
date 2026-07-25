@@ -24,6 +24,7 @@ years_config:
   
   # Manual list of years (used when method is "manual" or "all_scenarios_plus_manual")
   years_to_generate:
+    - 2015
     - 2020
   
   # Additional years to always include regardless of method
