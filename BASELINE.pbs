@@ -19,21 +19,31 @@ set -a
 source .env
 set +a
 
-# Install the Gurobi license once, if it is not already present.
-if [[ -z "${GUROBI_LICENSE_KEY:-}" ]]; then
-	echo "GUROBI_LICENSE_KEY is not set in .env" >&2
+# Create a Web License Service license file in the home directory.
+if [[ -z "${WLSACCESSID:-}" || -z "${WLSSECRET:-}" || -z "${LICENSEID:-}" ]]; then
+	echo "WLSACCESSID, WLSSECRET, or LICENSEID is not set in .env" >&2
 	exit 1
 fi
 
-if [[ ! -f "$HOME/.gurobi/gurobi.lic" && ! -f "$HOME/gurobi.lic" ]]; then
-	grbgetkey "$GUROBI_LICENSE_KEY"
-fi
+umask 077
+cat > "$HOME/gurobi.lic" <<EOF
+WLSACCESSID=${WLSACCESSID}
+WLSSECRET=${WLSSECRET}
+LICENSEID=${LICENSEID}
+EOF
+
+# Unload Gurobi module to avoid conflicts with the conda-installed version
+module unload Gurobi/13.0.1-GCCcore-14.3.0
 
 # Activate conda from the loaded module.
 source "$HOME/miniforge3/etc/profile.d/conda.sh"
 
 # Match the environment name used in the project docs, or replace it with your own.
-conda env create -f envs/pypsa-gb-demo.yaml
+if conda env list | awk '{print $1}' | grep -qx 'pypsa-gb-demo'; then
+	conda env update -n pypsa-gb-demo -f envs/pypsa-gb-demo.yaml --prune
+else
+	conda env create -f envs/pypsa-gb-demo.yaml
+fi
 conda activate pypsa-gb-demo
 
 # Check Python and key packages
@@ -46,3 +56,6 @@ snakemake -s Snakefile_cutouts --cores 1
 # Run the intended demo scenario explicitly
 snakemake --config scenario=Historical_2015_reduced --cores "${PBS_NCPUS:-4}"
 snakemake --config scenario=Historical_2020_zonal --cores "${PBS_NCPUS:-4}"
+snakemake --config scenario=Historical_2020_reduced --cores "${PBS_NCPUS:-4}"
+snakemake --config scenario=Historical_2020_ETYS --cores "${PBS_NCPUS:-4}"
+snakemake --config scenario=Historical_2020_clustered --cores "${PBS_NCPUS:-4}"
