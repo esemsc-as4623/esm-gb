@@ -19,16 +19,16 @@
 run_scenarios:
 
   # ─── Tutorial scenarios used in documentation ───
-  # - Historical_2015_reduced
+  - Historical_2015_reduced
   # - Historical_2023_etys
   # - HT35_clustered
   # - EE50_clustered
 
   # ─── Test: 2020 with different network configurations ───
   - Historical_2020_zonal       # Start with Zonal (17 zones, fastest)
-  # - Historical_2020_reduced     # Then Reduced (32 buses)
-  # - Historical_2020_ETYS        # Full ETYS with demand redistribution (no scaling)
-  # - Historical_2020_clustered   # ETYS clustered to GSP zones (test feasibility)
+  - Historical_2020_reduced     # Then Reduced (32 buses)
+  - Historical_2020_ETYS        # Full ETYS with demand redistribution (no scaling)
+  - Historical_2020_clustered   # ETYS clustered to GSP zones (test feasibility)
 
   # ─── Other Historical (2010-2020 - cutouts available) ───
   # - Historical_2010_reduced
@@ -36,7 +36,7 @@ run_scenarios:
   # - Historical_2012_reduced
   # - Historical_2013_reduced
   # - Historical_2014_reduced
-  - Historical_2015_reduced
+  # - Historical_2015_reduced
   # - Historical_2016_reduced
   # - Historical_2017_reduced
   # - Historical_2018_reduced
