@@ -2,7 +2,6 @@
 *.docx
 *.log
 
-resources/
 logs/
 
 # random folders
