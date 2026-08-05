@@ -2,6 +2,9 @@
 *.docx
 *.log
 
+resources/*
+!resources/analysis/
+!resources/analysis/**
 logs/
 
 # random folders
