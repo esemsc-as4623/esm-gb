@@ -274,6 +274,149 @@ Historical_2019_clustered:
     fallback: "nearest_centroid"
     convert_transformers_to_lines: true
 
+# ══════════════════════════════════════════════════════════════════════════════
+# RUNTIME EXPERIMENT SCENARIOS
+# ══════════════════════════════════════════════════════════════════════════════
+# These scenarios are intentionally grouped for solver-scaling experiments.
+# They are not part of the default workflow run list.
+
+Runtime_2020_zonal_1w:
+  description: "Runtime study - 2020 Zonal Network - 1 week"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "Zonal"
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-01-07 23:00"
+
+Runtime_2020_zonal_1y:
+  description: "Runtime study - 2020 Zonal Network - 1 year"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "Zonal"
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-12-31 23:00"
+
+Runtime_2020_reduced_1w:
+  description: "Runtime study - 2020 Reduced Network - 1 week"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-01-07 23:00"
+
+Runtime_2020_reduced_1y:
+  description: "Runtime study - 2020 Reduced Network - 1 year"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-12-31 23:00"
+
+Runtime_2020_ETYS_1w:
+  description: "Runtime study - 2020 ETYS Network - 1 week"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "ETYS"
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-01-07 23:00"
+
+Runtime_2020_ETYS_1m:
+  description: "Runtime study - 2020 ETYS Network - 1 month"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "ETYS"
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-01-31 23:00"
+
+Runtime_2020_ETYS_1y:
+  description: "Runtime study - 2020 ETYS Network - 1 year"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "ETYS"
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-12-31 23:00"
+
+Runtime_2020_clustered_1w:
+  description: "Runtime study - 2020 ETYS clustered to GSP zones - 1 week"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "ETYS"
+  clustering:
+    enabled: true
+    method: spatial
+    boundaries_path: "data/network/GSP/GSP_regions_27700_20250109.geojson"
+    cluster_column: "GSPs"
+    bus_crs: "EPSG:27700"
+    boundary_crs: "EPSG:27700"
+    fallback: "nearest_centroid"
+    convert_transformers_to_lines: true
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-01-07 23:00"
+
+Runtime_2020_clustered_1m:
+  description: "Runtime study - 2020 ETYS clustered to GSP zones - 1 month"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "ETYS"
+  clustering:
+    enabled: true
+    method: spatial
+    boundaries_path: "data/network/GSP/GSP_regions_27700_20250109.geojson"
+    cluster_column: "GSPs"
+    bus_crs: "EPSG:27700"
+    boundary_crs: "EPSG:27700"
+    fallback: "nearest_centroid"
+    convert_transformers_to_lines: true
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-01-31 23:00"
+
+Runtime_2020_clustered_1y:
+  description: "Runtime study - 2020 ETYS clustered to GSP zones - 1 year"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "ETYS"
+  clustering:
+    enabled: true
+    method: spatial
+    boundaries_path: "data/network/GSP/GSP_regions_27700_20250109.geojson"
+    cluster_column: "GSPs"
+    bus_crs: "EPSG:27700"
+    boundary_crs: "EPSG:27700"
+    fallback: "nearest_centroid"
+    convert_transformers_to_lines: true
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-12-31 23:00"
+
 # ╔════════════════════════════════════════════════════════════════════════════╗
 # ║ FUTURE SCENARIOS (modelled_year > 2024)                                    ║
 # ║ Uses: FES (Future Energy Scenarios) projections                            ║

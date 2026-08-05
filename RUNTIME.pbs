@@ -1,11 +1,26 @@
 #!/bin/bash
 
-#PBS -N pypsa_gb_baseline
-#PBS -l select=1:ncpus=4:mem=16gb
-#PBS -l walltime=24:00:00
+#PBS -N pypsa_gb_runtime
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=72:00:00
 #PBS -j oe
 
 set -euo pipefail
+
+# Runtime sweep for solver scaling.
+#
+# Outputs:
+#   - benchmarks/runtime/*.txt  per-run benchmark snapshots
+#   - logs/runtime/runtime_runs.csv  summary table for plotting
+#
+# Default experiment matrix:
+#   spatial configs: zonal, reduced, ETYS, clustered ETYS/GSP
+#   horizons: 1 week, 1 month, 1 year (plus 1 month for the larger models)
+#   solver threads: 1, 2, 4, 8, 16
+#
+# Override the defaults by exporting environment variables before qsub:
+#   RUNTIME_SCENARIOS="Runtime_2020_ETYS_1w Runtime_2020_ETYS_1y"
+#   NCPU_SWEEP="1 2 4 8 16"
 
 # Load the cluster-provided conda distribution.
 module load miniforge/3
@@ -32,7 +47,7 @@ WLSSECRET=${WLSSECRET}
 LICENSEID=${LICENSEID}
 EOF
 
-# Unload Gurobi module to avoid conflicts with the conda-installed version
+# Unload Gurobi module to avoid conflicts with the conda-installed version.
 module unload Gurobi/13.0.1-GCCcore-14.3.0
 
 # Activate conda from the loaded module.
@@ -46,15 +61,87 @@ else
 fi
 conda activate pypsa-gb-demo
 
-# Check Python and key packages
+# Check Python and key packages.
 python -c "import pypsa; print(f'PyPSA version: {pypsa.__version__}')"
 python -c "import snakemake; print('Snakemake OK')"
 
-# Generate cutouts
-snakemake -s Snakefile_cutouts --cores 1
+# Ensure the 2020 weather cutout exists before the runtime sweep.
+# All scenarios in this experiment use 2020 weather/demand data, so this
+# one-time prerequisite should not affect the solver timing comparisons.
+if [[ ! -f resources/atlite/cutouts/uk-2020.nc ]]; then
+	echo "2020 cutout missing; generating resources/atlite/cutouts/uk-2020.nc"
+	snakemake -s Snakefile_cutouts resources/atlite/cutouts/uk-2020.nc --cores 1
+fi
 
-# Run the intended demo scenario explicitly
-snakemake --config scenario=Historical_2020_zonal --cores "${PBS_NCPUS:-4}"
-snakemake --config scenario=Historical_2020_reduced --cores "${PBS_NCPUS:-4}"
-snakemake --config scenario=Historical_2020_ETYS --cores "${PBS_NCPUS:-4}"
-snakemake --config scenario=Historical_2020_clustered --cores "${PBS_NCPUS:-4}"
+# Runtime study cases.
+runtime_scenarios=(${RUNTIME_SCENARIOS:-Runtime_2020_zonal_1w Runtime_2020_zonal_1y Runtime_2020_reduced_1w Runtime_2020_reduced_1y Runtime_2020_ETYS_1w Runtime_2020_ETYS_1m Runtime_2020_ETYS_1y Runtime_2020_clustered_1w Runtime_2020_clustered_1m Runtime_2020_clustered_1y})
+ncpus_sweep=(${NCPU_SWEEP:-1 2 4 8 16})
+
+mkdir -p benchmarks/runtime logs/runtime
+runtime_csv="logs/runtime/runtime_runs.csv"
+
+if [[ ! -f "$runtime_csv" ]]; then
+	echo "scenario,spatial_config,horizon,ncpus,benchmark_seconds,benchmark_hms,max_rss_mb,max_vms_mb,max_uss_mb,max_pss_mb,io_in_mb,io_out_mb,mean_load,cpu_time,benchmark_file" > "$runtime_csv"
+fi
+
+case_spatial_config() {
+	case "$1" in
+		Runtime_2020_zonal_*) echo "zonal" ;;
+		Runtime_2020_reduced_*) echo "reduced" ;;
+		Runtime_2020_ETYS_*) echo "ETYS" ;;
+		Runtime_2020_clustered_*) echo "clustered" ;;
+		*) echo "unknown" ;;
+	esac
+}
+
+case_horizon() {
+	case "$1" in
+		*_1w) echo "1w" ;;
+		*_1m) echo "1m" ;;
+		*_1y) echo "1y" ;;
+		*) echo "unknown" ;;
+	esac
+}
+
+append_runtime_row() {
+	local scenario="$1"
+	local ncpus="$2"
+	local benchmark_file="$3"
+	local benchmark_values
+	local spatial_config
+	local horizon
+	spatial_config="$(case_spatial_config "$scenario")"
+	horizon="$(case_horizon "$scenario")"
+	benchmark_values="$(awk 'NR==2 {print $1, $2, $3, $4, $5, $6, $7, $8, $9, $10}' "$benchmark_file")"
+	if [[ -z "$benchmark_values" ]]; then
+		echo "Benchmark file is empty or missing data: $benchmark_file" >&2
+		exit 1
+	fi
+	read -r benchmark_seconds benchmark_hms max_rss_mb max_vms_mb max_uss_mb max_pss_mb io_in_mb io_out_mb mean_load cpu_time <<< "$benchmark_values"
+	printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+		"$scenario" "$spatial_config" "$horizon" "$ncpus" \
+		"$benchmark_seconds" "$benchmark_hms" "$max_rss_mb" "$max_vms_mb" "$max_uss_mb" "$max_pss_mb" \
+		"$io_in_mb" "$io_out_mb" "$mean_load" "$cpu_time" "$benchmark_file" \
+		>> "$runtime_csv"
+}
+
+run_runtime_case() {
+	local scenario="$1"
+	local ncpus="$2"
+	local benchmark_file="benchmarks/solve/solve_${scenario}.txt"
+	local archived_benchmark="benchmarks/runtime/${scenario}_ncpus${ncpus}.txt"
+
+	echo "================================================================================"
+	echo "Running ${scenario} with ${ncpus} solver thread(s)"
+	echo "================================================================================"
+
+	snakemake -s Snakefile --config scenario="$scenario" solver_threads="$ncpus" --cores "$ncpus"
+	cp "$benchmark_file" "$archived_benchmark"
+	append_runtime_row "$scenario" "$ncpus" "$archived_benchmark"
+}
+
+for scenario in "${runtime_scenarios[@]}"; do
+	for ncpus in "${ncpus_sweep[@]}"; do
+		run_runtime_case "$scenario" "$ncpus"
+	done
+done

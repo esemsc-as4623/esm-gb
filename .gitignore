@@ -32,3 +32,6 @@ temp_*
 # HPC log files
 *.o*
 *.e*
+
+# data
+data/*
