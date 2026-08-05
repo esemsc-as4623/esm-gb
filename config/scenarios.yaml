@@ -14,9 +14,9 @@
 # ║ HISTORICAL SCENARIOS (modelled_year ≤ 2024)                                ║
 # ║ Uses: DUKES (thermal) + REPD (renewables) + ESPENI (demand)                ║
 # ║                                                                            ║
-# ║ SUPPORTED YEARS: 2010-2024 (all DUKES years now supported)              ║
+# ║ SUPPORTED YEARS: 2010-2024 (all DUKES years now supported)                 ║
 # ║    Weather cutouts available: 2010, 2013, 2015, 2017, 2019, 2020           ║
-# ║    Years without cutouts need cutout generation via Snakefile_cutouts     ║
+# ║    Years without cutouts need cutout generation via Snakefile_cutouts      ║
 # ╚════════════════════════════════════════════════════════════════════════════╝
 
 Historical_2020_reduced:
@@ -248,6 +248,10 @@ Historical_2020_clustered:
   renewables_year: 2020
   demand_year: 2020
   network_model: "ETYS"
+  solve_period:
+    enabled: true
+    start: "2020-12-07 00:00"
+    end: "2020-12-13 23:00"
   clustering:
     enabled: true
     method: spatial

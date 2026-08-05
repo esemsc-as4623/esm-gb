@@ -2,7 +2,7 @@
 
 #PBS -N pypsa_gb_baseline
 #PBS -l select=1:ncpus=4:mem=16gb
-#PBS -l walltime=4:00:00
+#PBS -l walltime=24:00:00
 #PBS -j oe
 
 set -euo pipefail
