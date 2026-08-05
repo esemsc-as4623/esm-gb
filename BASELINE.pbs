@@ -54,7 +54,6 @@ python -c "import snakemake; print('Snakemake OK')"
 snakemake -s Snakefile_cutouts --cores 1
 
 # Run the intended demo scenario explicitly
-snakemake --config scenario=Historical_2015_reduced --cores "${PBS_NCPUS:-4}"
 snakemake --config scenario=Historical_2020_zonal --cores "${PBS_NCPUS:-4}"
 snakemake --config scenario=Historical_2020_reduced --cores "${PBS_NCPUS:-4}"
 snakemake --config scenario=Historical_2020_ETYS --cores "${PBS_NCPUS:-4}"

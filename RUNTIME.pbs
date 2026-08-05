@@ -1,0 +1,60 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_baseline
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+set -euo pipefail
+
+# Load the cluster-provided conda distribution.
+module load miniforge/3
+module load Gurobi/13.0.1-GCCcore-14.3.0
+
+# PBS sets this to the directory you submitted the job from.
+cd "${PBS_O_WORKDIR}"
+
+# Load secrets and any optional runtime variables from the repo-local env file.
+set -a
+source .env
+set +a
+
+# Create a Web License Service license file in the home directory.
+if [[ -z "${WLSACCESSID:-}" || -z "${WLSSECRET:-}" || -z "${LICENSEID:-}" ]]; then
+	echo "WLSACCESSID, WLSSECRET, or LICENSEID is not set in .env" >&2
+	exit 1
+fi
+
+umask 077
+cat > "$HOME/gurobi.lic" <<EOF
+WLSACCESSID=${WLSACCESSID}
+WLSSECRET=${WLSSECRET}
+LICENSEID=${LICENSEID}
+EOF
+
+# Unload Gurobi module to avoid conflicts with the conda-installed version
+module unload Gurobi/13.0.1-GCCcore-14.3.0
+
+# Activate conda from the loaded module.
+source "$HOME/miniforge3/etc/profile.d/conda.sh"
+
+# Match the environment name used in the project docs, or replace it with your own.
+if conda env list | awk '{print $1}' | grep -qx 'pypsa-gb-demo'; then
+	conda env update -n pypsa-gb-demo -f envs/pypsa-gb-demo.yaml --prune
+else
+	conda env create -f envs/pypsa-gb-demo.yaml
+fi
+conda activate pypsa-gb-demo
+
+# Check Python and key packages
+python -c "import pypsa; print(f'PyPSA version: {pypsa.__version__}')"
+python -c "import snakemake; print('Snakemake OK')"
+
+# Generate cutouts
+snakemake -s Snakefile_cutouts --cores 1
+
+# Run the intended demo scenario explicitly
+snakemake --config scenario=Historical_2020_zonal --cores "${PBS_NCPUS:-4}"
+snakemake --config scenario=Historical_2020_reduced --cores "${PBS_NCPUS:-4}"
+snakemake --config scenario=Historical_2020_ETYS --cores "${PBS_NCPUS:-4}"
+snakemake --config scenario=Historical_2020_clustered --cores "${PBS_NCPUS:-4}"

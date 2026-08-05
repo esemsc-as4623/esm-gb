@@ -33,7 +33,6 @@ snakemake -s Snakefile_cutouts --cores 1
 # except "Historical_2015_reduced", "Historical_2020_zonal", "Historical_2020_reduced", "Historical_2020_ETYS", "Historical_2020_clustered"
 
 # Run the intended demo scenario(s) explicitly
-snakemake --config scenario=Historical_2015_reduced --cores 4
 snakemake --config scenario=Historical_2020_zonal --cores 4
 snakemake --config scenario=Historical_2020_reduced --cores 4
 snakemake --config scenario=Historical_2020_ETYS --cores 4
