@@ -1,0 +1,59 @@
+# Model-native outputs of one PyPSA-GB scenario, copied to runs/<run_id>/outputs/<scenario>/
+# by esm_collect_outputs (workflows/common.sh), keeping these paths.
+# One path per line, relative to build/PyPSA-GB; {scenario} is replaced. Shell globs work, but avoid
+# '{scenario}_*': it also matches scenarios whose name starts with this one (X_1w -> X_1w_market).
+# Missing files are skipped (e.g. market outputs when the market stage is off).
+# The common results format is built from these files, so list here anything it needs.
+
+# Solved network: the complete model-native result (all components, time series, duals)
+resources/network/{scenario}_solved.nc
+resources/network/{scenario}_optimization_summary.txt
+resources/network/{scenario}_network_summary.txt
+
+# Result tables written by the solve rule
+resources/results/{scenario}_generation.csv
+resources/results/{scenario}_storage.csv
+resources/results/{scenario}_flows.csv
+resources/results/{scenario}_costs.csv
+resources/results/{scenario}_emissions.csv
+
+# Inputs worth keeping beside results: marginal costs applied, and their calibration
+resources/generators/{scenario}_marginal_costs_breakdown.csv
+resources/generators/{scenario}_generators_summary_by_carrier.csv
+resources/marginal_costs/{scenario}_daily_empirical_mc.csv
+resources/marginal_costs/{scenario}_renewable_empirical_mc.csv
+
+# Two-stage market (market.enabled): wholesale and balancing mechanism
+resources/market/{scenario}_wholesale.nc
+resources/market/{scenario}_wholesale_dispatch.csv
+resources/market/{scenario}_wholesale_price.csv
+resources/market/{scenario}_wholesale_storage.csv
+resources/market/{scenario}_wholesale_links.csv
+resources/market/{scenario}_balancing.nc
+resources/market/{scenario}_balancing_dispatch.csv
+resources/market/{scenario}_balancing_storage.csv
+resources/market/{scenario}_constraint_costs.csv
+resources/market/{scenario}_congestion.csv
+resources/market/{scenario}_redispatch_summary.csv
+resources/market/{scenario}_price_comparison.csv
+resources/market/{scenario}_bm_validation.csv
+resources/market/{scenario}_bm_calibration.csv
+resources/market/{scenario}_neso_validation.csv
+
+# Analysis written by upstream (dashboards are large; they are kept here, not in git)
+resources/analysis/{scenario}_summary.json
+resources/analysis/{scenario}_market_summary.json
+resources/analysis/{scenario}_dashboard.html
+resources/analysis/{scenario}_spatial.html
+resources/analysis/{scenario}_notebook.ipynb
+resources/analysis/{scenario}_market_dashboard.html
+resources/analysis/{scenario}_market_notebook.ipynb
+resources/analysis/{scenario}_wholesale_notebook.ipynb
+resources/analysis/{scenario}_bm_validation.html
+resources/analysis/{scenario}_bm_calibration.html
+resources/analysis/{scenario}_neso_validation.html
+
+# Raw logs of this scenario's solve (also under logs/rules/, kept here for convenience)
+logs/solve_network_{scenario}.log
+logs/solve_network_{scenario}.solver.log
+benchmarks/solve/solve_{scenario}.txt

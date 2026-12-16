@@ -1,0 +1,52 @@
+# PyPSA-GB's side of the contract with workflows/common.sh (sourced by it; not run directly).
+#
+# Every model under models/<name>/ provides a model.sh that sets:
+#   MODEL_WORKDIR    where the model runs (its working copy)
+#   MODEL_LOG_DIRS   "src:dest" pairs: model-native log folders (relative to MODEL_WORKDIR) and where
+#                    a run keeps the files the job wrote in them (relative to runs/<run_id>/)
+#   MODEL_OUTPUTS    a file listing the model-native outputs of one scenario (see outputs.txt)
+# and defines:
+#   model_setup         prepare the working copy and environment; activate the environment
+#   model_provenance    print "key=value" lines recorded in runs/<run_id>/run.json
+#   model_after_collect SCENARIO DIR   (optional) after a scenario's outputs are copied to DIR
+#
+# ESM_ROOT and MODEL_DIR are set by common.sh before sourcing.
+
+source "$MODEL_DIR/UPSTREAM"
+
+MODEL_WORKDIR="$ESM_ROOT/build/PyPSA-GB"
+MODEL_LOG_DIRS=(
+    "logs:logs/rules"                 # Snakemake rule logs, incl. logs/solve_network_<scenario>.solver.log
+    "benchmarks:logs/benchmarks"      # Snakemake benchmark tables (runtime, memory per rule)
+    ".snakemake/log:logs/snakemake"   # Snakemake's own log of each invocation
+)
+MODEL_OUTPUTS="$MODEL_DIR/outputs.txt"
+
+# Our scenarios (overlay/config/studies/esm-gb.yaml); read by patch 0005 / v2.3.0's loader.
+export PYPSA_GB_STUDIES=esm-gb
+
+model_setup() {
+    "$MODEL_DIR/setup.sh"
+    # shellcheck disable=SC1091
+    source "$MODEL_DIR/.venv/bin/activate"
+    python -c "import pypsa, linopy; print(f'PyPSA {pypsa.__version__}, linopy {linopy.__version__}')"
+}
+
+model_provenance() {
+    echo "upstream_url=$UPSTREAM_URL"
+    echo "upstream_ref=$UPSTREAM_REF"
+    echo "patched_head=$(git -C "$MODEL_WORKDIR" rev-parse HEAD)"
+    git -C "$MODEL_WORKDIR" log --reverse --format='patch=%s' "$UPSTREAM_REF"..HEAD
+    echo "studies=$PYPSA_GB_STUDIES"
+    echo "uv_lock_sha256=$(sha256sum "$MODEL_DIR/uv.lock" | cut -d' ' -f1)"
+}
+
+# Keep the small run summary in the repo (resources/analysis/ commits only *_summary.json).
+model_after_collect() {
+    local scenario="$1" dir="$2"
+    local summary="$dir/resources/analysis/${scenario}_summary.json"
+    if [[ -f "$summary" ]]; then
+        mkdir -p "$ESM_ROOT/resources/analysis"
+        cp "$summary" "$ESM_ROOT/resources/analysis/"
+    fi
+}

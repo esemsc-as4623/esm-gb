@@ -5,132 +5,64 @@
 #PBS -l walltime=72:00:00
 #PBS -j oe
 
-set -euo pipefail
-
-# Runtime sweep for solver scaling.
+# Runtime sweep for solver scaling: spatial config x horizon x solver threads.
+# Submit from the repo root: qsub workflows/runtime.pbs
 #
-# Outputs:
-#   - benchmarks/runtime/*.txt  per-run benchmark snapshots (in this repo)
-#   - logs/runtime/runtime_runs.csv  summary table for plotting (in this repo)
+# Writes runs/<run_id>/ (see workflows/common.sh), plus:
+#   runtime/runtime_runs.csv                    one row per (scenario, threads)
+#   runtime/benchmarks/<scenario>_ncpus<N>.txt  the solve rule's Snakemake benchmark
+#   runtime/solver_logs/<scenario>_ncpus<N>.log the solver's own log
+# outputs/<scenario>/ holds the outputs of the last thread count run.
 #
-# Default experiment matrix:
-#   spatial configs: zonal, reduced, ETYS, clustered ETYS/GSP
-#   horizons: 1 week, 1 month, 1 year (plus 1 month for the larger models)
-#   solver threads: 1, 2, 4, 8, 16
-#
-# Override the defaults by exporting environment variables before qsub:
-#   RUNTIME_SCENARIOS="Runtime_2020_ETYS_1w Runtime_2020_ETYS_1y"
-#   NCPU_SWEEP="1 2 4 8 16"
+# Default matrix: zonal, reduced, ETYS, ETYS clustered to GSP x 1 week, 1 month (ETYS and
+# clustered only), 1 year x 1, 2, 4, 8, 16 threads. Scenarios: Runtime_2020_* in
+# models/pypsa-gb/overlay/config/studies/esm-gb.yaml. Override before qsub, e.g.
+#   qsub -v RUNTIME_SCENARIOS="Runtime_2020_ETYS_1w Runtime_2020_ETYS_1y",NCPU_SWEEP="1 4 16" workflows/runtime.pbs
 
-# Submit from the root of this repo: qsub RUNTIME.pbs
-REPO_DIR="${PBS_O_WORKDIR}"
-UPSTREAM_DIR="$REPO_DIR/build/PyPSA-GB"
-cd "$REPO_DIR"
+source "$PBS_O_WORKDIR/workflows/common.sh"
+esm_init pypsa-gb
+cd "$MODEL_WORKDIR"
 
-# Load secrets and any optional runtime variables from the repo-local env file.
-set -a
-source .env
-set +a
-
-# Create a Web License Service license file in the home directory.
-if [[ -z "${WLSACCESSID:-}" || -z "${WLSSECRET:-}" || -z "${LICENSEID:-}" ]]; then
-	echo "WLSACCESSID, WLSSECRET, or LICENSEID is not set in .env" >&2
-	exit 1
-fi
-
-umask 077
-cat > "$HOME/gurobi.lic" <<EOF
-WLSACCESSID=${WLSACCESSID}
-WLSSECRET=${WLSSECRET}
-LICENSEID=${LICENSEID}
-EOF
-
-# Pinned upstream + patches/ + Python env from uv.lock (gurobipy comes from
-# PyPI, so no conda or Gurobi module is needed). Prints the applied patches.
-export PATH="$HOME/.local/bin:$PATH"   # where the uv installer puts uv
-./setup.sh
-source "$REPO_DIR/.venv/bin/activate"
-python -c "import pypsa; print(f'PyPSA version: {pypsa.__version__}')"
-
-cd "$UPSTREAM_DIR"
-
-# Ensure the 2020 weather cutout exists before the runtime sweep.
-# All scenarios in this experiment use 2020 weather/demand data, so this
-# one-time prerequisite should not affect the solver timing comparisons.
+# The 2020 weather cutout is a one-time prerequisite, outside the timed solves.
 if [[ ! -f resources/atlite/cutouts/uk-2020.nc ]]; then
 	echo "2020 cutout missing; generating resources/atlite/cutouts/uk-2020.nc"
 	snakemake -s Snakefile_cutouts resources/atlite/cutouts/uk-2020.nc --cores 1
 fi
 
-# Runtime study cases.
 runtime_scenarios=(${RUNTIME_SCENARIOS:-Runtime_2020_zonal_1w Runtime_2020_zonal_1y Runtime_2020_reduced_1w Runtime_2020_reduced_1y Runtime_2020_ETYS_1w Runtime_2020_ETYS_1m Runtime_2020_ETYS_1y Runtime_2020_clustered_1w Runtime_2020_clustered_1m Runtime_2020_clustered_1y})
 ncpus_sweep=(${NCPU_SWEEP:-1 2 4 8 16})
 
-mkdir -p "$REPO_DIR/benchmarks/runtime" "$REPO_DIR/logs/runtime"
-runtime_csv="$REPO_DIR/logs/runtime/runtime_runs.csv"
+runtime_dir="$ESM_RUN_DIR/runtime"
+mkdir -p "$runtime_dir/benchmarks" "$runtime_dir/solver_logs"
+runtime_csv="$runtime_dir/runtime_runs.csv"
+echo "scenario,spatial_config,horizon,ncpus,benchmark_seconds,benchmark_hms,max_rss_mb,max_vms_mb,max_uss_mb,max_pss_mb,io_in_mb,io_out_mb,mean_load,cpu_time,benchmark_file" > "$runtime_csv"
 
-if [[ ! -f "$runtime_csv" ]]; then
-	echo "scenario,spatial_config,horizon,ncpus,benchmark_seconds,benchmark_hms,max_rss_mb,max_vms_mb,max_uss_mb,max_pss_mb,io_in_mb,io_out_mb,mean_load,cpu_time,benchmark_file" > "$runtime_csv"
-fi
-
-case_spatial_config() {
-	case "$1" in
-		Runtime_2020_zonal_*) echo "zonal" ;;
-		Runtime_2020_reduced_*) echo "reduced" ;;
-		Runtime_2020_ETYS_*) echo "ETYS" ;;
-		Runtime_2020_clustered_*) echo "clustered" ;;
-		*) echo "unknown" ;;
-	esac
-}
-
-case_horizon() {
-	case "$1" in
-		*_1w) echo "1w" ;;
-		*_1m) echo "1m" ;;
-		*_1y) echo "1y" ;;
-		*) echo "unknown" ;;
-	esac
-}
+# Runtime_2020_<spatial>_<horizon>
+case_spatial_config() { local s="${1#Runtime_2020_}"; echo "${s%_*}"; }
+case_horizon() { echo "${1##*_}"; }
 
 append_runtime_row() {
-	local scenario="$1"
-	local ncpus="$2"
-	local benchmark_file="$3"
-	local benchmark_values
-	local spatial_config
-	local horizon
-	spatial_config="$(case_spatial_config "$scenario")"
-	horizon="$(case_horizon "$scenario")"
-	benchmark_values="$(awk 'NR==2 {print $1, $2, $3, $4, $5, $6, $7, $8, $9, $10}' "$benchmark_file")"
-	if [[ -z "$benchmark_values" ]]; then
+	local scenario="$1" ncpus="$2" benchmark_file="$3" values
+	# Snakemake benchmark: header line, then s h:m:s max_rss max_vms max_uss max_pss io_in io_out mean_load cpu_time
+	values="$(awk 'NR==2 {print $1, $2, $3, $4, $5, $6, $7, $8, $9, $10}' "$benchmark_file")"
+	if [[ -z "$values" ]]; then
 		echo "Benchmark file is empty or missing data: $benchmark_file" >&2
 		exit 1
 	fi
-	read -r benchmark_seconds benchmark_hms max_rss_mb max_vms_mb max_uss_mb max_pss_mb io_in_mb io_out_mb mean_load cpu_time <<< "$benchmark_values"
-	printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
-		"$scenario" "$spatial_config" "$horizon" "$ncpus" \
-		"$benchmark_seconds" "$benchmark_hms" "$max_rss_mb" "$max_vms_mb" "$max_uss_mb" "$max_pss_mb" \
-		"$io_in_mb" "$io_out_mb" "$mean_load" "$cpu_time" "$benchmark_file" \
-		>> "$runtime_csv"
-}
-
-run_runtime_case() {
-	local scenario="$1"
-	local ncpus="$2"
-	local benchmark_file="benchmarks/solve/solve_${scenario}.txt"
-	local archived_benchmark="$REPO_DIR/benchmarks/runtime/${scenario}_ncpus${ncpus}.txt"
-
-	echo "================================================================================"
-	echo "Running ${scenario} with ${ncpus} solver thread(s)"
-	echo "================================================================================"
-
-	snakemake -s Snakefile --config scenario="$scenario" solver_threads="$ncpus" --cores "$ncpus"
-	cp "$benchmark_file" "$archived_benchmark"
-	append_runtime_row "$scenario" "$ncpus" "$archived_benchmark"
+	printf '%s,%s,%s,%s,%s,%s\n' "$scenario" "$(case_spatial_config "$scenario")" "$(case_horizon "$scenario")" \
+		"$ncpus" "${values// /,}" "${benchmark_file#"$ESM_RUN_DIR/"}" >> "$runtime_csv"
 }
 
 for scenario in "${runtime_scenarios[@]}"; do
 	for ncpus in "${ncpus_sweep[@]}"; do
-		run_runtime_case "$scenario" "$ncpus"
+		echo "================================================================================"
+		echo "Running ${scenario} with ${ncpus} solver thread(s)"
+		echo "================================================================================"
+		# solver_threads (patch 0004) changes the solve rule's params, so Snakemake re-solves.
+		snakemake --config scenario="$scenario" solver_threads="$ncpus" --cores "$ncpus"
+		cp "benchmarks/solve/solve_${scenario}.txt" "$runtime_dir/benchmarks/${scenario}_ncpus${ncpus}.txt"
+		cp "logs/solve_network_${scenario}.solver.log" "$runtime_dir/solver_logs/${scenario}_ncpus${ncpus}.log" || true
+		append_runtime_row "$scenario" "$ncpus" "$runtime_dir/benchmarks/${scenario}_ncpus${ncpus}.txt"
 	done
+	esm_collect_outputs "$scenario"
 done

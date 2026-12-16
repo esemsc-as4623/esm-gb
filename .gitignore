@@ -1,17 +1,19 @@
-# Patched upstream clone, rebuilt by ./setup.sh
+# Model working copies, rebuilt by models/<model>/setup.sh
 build/
 
-# uv environment, rebuilt by ./setup.sh (uv.lock IS committed)
+# Python environments, rebuilt from each model's uv.lock (uv.lock IS committed)
 .venv/
 
 # Secrets (see .env.example)
 .env
 
-# Run outputs (resources/analysis/ is committed on purpose)
-logs/
-benchmarks/
+# Job runs: logs and model-native outputs of every job (see workflows/common.sh)
+runs/
 
-# PBS job output, e.g. pypsa_gb_baseline.o12345
+# Data files (observed data and the like; see observed/README.md). Catalogs and code are committed.
+data/
+
+# PBS job output, e.g. pypsa_gb_baseline.o12345 (also copied to runs/<run_id>/job.log)
 *.o[0-9]*
 *.e[0-9]*
 

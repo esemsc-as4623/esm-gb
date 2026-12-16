@@ -5,47 +5,20 @@
 #PBS -l walltime=24:00:00
 #PBS -j oe
 
-set -euo pipefail
+# Baseline: PyPSA-GB off the shelf (upstream defaults, no calibration) on four 2020 networks.
+# Submit from the repo root: qsub workflows/baseline.pbs
+# Writes runs/<run_id>/ (see workflows/common.sh).
 
-# Submit from the root of this repo: qsub BASELINE.pbs
-REPO_DIR="${PBS_O_WORKDIR}"
-UPSTREAM_DIR="$REPO_DIR/build/PyPSA-GB"
-cd "$REPO_DIR"
+source "$PBS_O_WORKDIR/workflows/common.sh"
+esm_init pypsa-gb
+cd "$MODEL_WORKDIR"
 
-# Load secrets and any optional runtime variables from the repo-local env file.
-set -a
-source .env
-set +a
-
-# Create a Gurobi Web License Service license file in the home directory.
-if [[ -z "${WLSACCESSID:-}" || -z "${WLSSECRET:-}" || -z "${LICENSEID:-}" ]]; then
-	echo "WLSACCESSID, WLSSECRET, or LICENSEID is not set in .env" >&2
-	exit 1
-fi
-umask 077
-cat > "$HOME/gurobi.lic" <<EOF
-WLSACCESSID=${WLSACCESSID}
-WLSSECRET=${WLSSECRET}
-LICENSEID=${LICENSEID}
-EOF
-
-# Pinned upstream + patches/ + Python env from uv.lock (gurobipy comes from
-# PyPI, so no conda or Gurobi module is needed). Prints the applied patches.
-export PATH="$HOME/.local/bin:$PATH"   # where the uv installer puts uv
-./setup.sh
-source "$REPO_DIR/.venv/bin/activate"
-python -c "import pypsa; print(f'PyPSA version: {pypsa.__version__}')"
-
-cd "$UPSTREAM_DIR"
-
-# Generate cutouts
+# Weather cutouts (kept in build/PyPSA-GB between runs)
 snakemake -s Snakefile_cutouts --cores 1
 
-# Run the baseline scenarios explicitly
-for scenario in Historical_2020_zonal Historical_2020_reduced Historical_2020_ETYS Historical_2020_clustered; do
-	snakemake --config scenario="$scenario" --cores "${PBS_NCPUS:-4}"
+# Upstream's Historical_2020_{zonal,reduced,ETYS}; Baseline_2020_clustered is ours
+# (overlay/config/studies/esm-gb.yaml), replacing upstream's broken Historical_2020_clustered.
+for scenario in Historical_2020_zonal Historical_2020_reduced Historical_2020_ETYS Baseline_2020_clustered; do
+	snakemake --config scenario="$scenario" --cores "$ESM_NCPUS"
+	esm_collect_outputs "$scenario"
 done
-
-# Keep the analysis outputs in this repo (build/ is not committed).
-mkdir -p "$REPO_DIR/resources/analysis"
-cp -r resources/analysis/. "$REPO_DIR/resources/analysis/"
