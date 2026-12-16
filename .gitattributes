@@ -1,2 +1,2 @@
 # Patches must stay byte-for-byte (no CRLF conversion on Windows), or git am fails.
-patches/*.patch -text
+models/*/patches/*.patch -text

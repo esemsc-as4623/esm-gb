@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 23:37:21 +0000
+Subject: [PATCH] Solve: write the solver's own log to
+ logs/solve_network_{scenario}.solver.log
+
+Passes log_fn to network.optimize (forwarded to linopy's Model.solve),
+so the raw solver output (presolve, barrier iterations, termination,
+timings) is kept per scenario beside the rule log, instead of only
+interleaved in the job's stdout. Works for any solver linopy supports.
+
+Why: esm-gb keeps the raw solve logs of every run alongside the
+model-native outputs (runs/<run>/outputs/<scenario>/), for the runtime
+study and to diagnose numerical trouble on the HPC.
+---
+ scripts/solve/solve_network.py | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/scripts/solve/solve_network.py b/scripts/solve/solve_network.py
+index 8a657c7..0bfdf66 100644
+--- a/scripts/solve/solve_network.py
++++ b/scripts/solve/solve_network.py
+@@ -1979,12 +1979,19 @@ if __name__ == "__main__":
+             network, scenario_config, logger
+         )
+ 
++        # The solver's own log (presolve, barrier iterations, ...) beside the rule log:
++        # logs/solve_network_{scenario}.log -> logs/solve_network_{scenario}.solver.log
++        solver_log = str(Path(log_path).with_suffix(".solver.log")) if str(log_path).endswith(".log") else None
++        if solver_log:
++            logger.info(f"Solver log: {solver_log}")
++
+         status, termination_condition = network.optimize(
+             solver_name=solver_name,
+             solver_options=solver_options,
+             extra_functionality=combine_extra_functionalities(
+                 hydro_callback, neso_boundary_callback
+             ),
++            log_fn=solver_log,
+         )
+         
+         solve_time = time.time() - solve_start

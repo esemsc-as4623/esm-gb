@@ -9,7 +9,7 @@ overrides the scenario/solver 'threads' setting for Gurobi, HiGHS and
 other solvers, and sets the Snakemake 'threads' for the solve rule to
 match (previously hard-coded to 4).
 
-Needed by RUNTIME.pbs to sweep solver thread counts (1-16) without
+Needed by workflows/runtime.pbs to sweep solver thread counts (1-16) without
 editing config files between runs.
 ---
  rules/solve.smk | 25 +++++++++++++++++++++----

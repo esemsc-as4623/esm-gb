@@ -1,8 +1,7 @@
 [project]
 name = "esm-gb"
 version = "0.1.0"
-description = "Reproducible PyPSA-GB runs: upstream pinned in UPSTREAM, local changes in patches/"
-readme = "STARTHERE.md"
+description = "PyPSA-GB environment: upstream pinned in UPSTREAM, local changes in patches/ and overlay/"
 requires-python = ">=3.11,<3.13"
 
 # PyPI equivalent of upstream's envs/pypsa-gb.yaml (conda), same version ranges.

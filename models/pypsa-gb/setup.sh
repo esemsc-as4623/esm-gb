@@ -1,23 +1,26 @@
 #!/usr/bin/env bash
-# Build the working copy of PyPSA-GB in build/PyPSA-GB:
+# Build the working copy of PyPSA-GB in build/PyPSA-GB (at the esm-gb repo root):
 #   1. clone upstream (first run only)
 #   2. reset its tracked files to the commit pinned in ./UPSTREAM
 #   3. apply every patch in ./patches, in order, as commits on branch 'patched'
-#   4. install the Python environment from uv.lock into ./.venv
+#   4. link every file in ./overlay into the clone at the same relative path
+#   5. install the Python environment from uv.lock into ./.venv
 #
 # Safe to re-run. Upstream's untracked and ignored files (downloaded data,
 # weather cutouts, resources/, results) are kept. It refuses to run if the
 # clone holds commits or edits that are not yet saved in ./patches.
 #
-# Usage: ./setup.sh           normal use
-#        FORCE=1 ./setup.sh   discard unsaved changes in build/PyPSA-GB
+# Usage: models/pypsa-gb/setup.sh           normal use
+#        FORCE=1 models/pypsa-gb/setup.sh   discard unsaved changes in build/PyPSA-GB
+#        SKIP_UV=1 ...                      skip step 5
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$REPO_DIR/UPSTREAM"
-UPSTREAM_DIR="${UPSTREAM_DIR:-$REPO_DIR/build/PyPSA-GB}"
+MODEL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$MODEL_DIR/../.." && pwd)"
+source "$MODEL_DIR/UPSTREAM"
+UPSTREAM_DIR="${UPSTREAM_DIR:-$ROOT_DIR/build/PyPSA-GB}"
 shopt -s nullglob
-PATCHES=("$REPO_DIR"/patches/*.patch)
+PATCHES=("$MODEL_DIR"/patches/*.patch)
 
 if [[ ! -d "$UPSTREAM_DIR/.git" ]]; then
     echo ">> Cloning $UPSTREAM_URL"
@@ -36,7 +39,7 @@ if [[ "${FORCE:-0}" != 1 ]]; then
     if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
         echo "!! build/PyPSA-GB has uncommitted edits to upstream files:" >&2
         git status --short --untracked-files=no >&2
-        echo "   Commit them there and run ./export-patches.sh, or re-run with FORCE=1 to discard them." >&2
+        echo "   Commit them there and run export-patches.sh, or re-run with FORCE=1 to discard them." >&2
         exit 1
     fi
     # Commits on the 'patched' branch that aren't in patches/ (compared by content).
@@ -54,7 +57,7 @@ if [[ "${FORCE:-0}" != 1 ]]; then
     if [[ -n "$unsaved" ]]; then
         echo "!! build/PyPSA-GB has commits that are not saved in patches/:" >&2
         printf '%s' "$unsaved" >&2
-        echo "   Run ./export-patches.sh first, or re-run with FORCE=1 to discard them." >&2
+        echo "   Run export-patches.sh first, or re-run with FORCE=1 to discard them." >&2
         exit 1
     fi
 fi
@@ -70,9 +73,24 @@ if ((${#PATCHES[@]})); then
 fi
 git log --oneline --no-decorate "$UPSTREAM_REF"..HEAD | sed 's/^/   /'
 
+# Overlay: files upstream must find in its own tree but that are wholly ours
+# (e.g. our scenario study). They are linked, never copied, so editing them here
+# takes effect at once. An overlay file may not replace an upstream file: that is a patch.
+echo ">> Linking overlay files"
+while IFS= read -r -d '' src; do
+    rel="${src#"$MODEL_DIR/overlay/"}"
+    if git ls-files --error-unmatch -- "$rel" >/dev/null 2>&1; then
+        echo "!! overlay/$rel would replace an upstream file; change upstream files with a patch." >&2
+        exit 1
+    fi
+    mkdir -p "$(dirname "$rel")"
+    ln -sfn "$src" "$rel"
+    echo "   $rel"
+done < <(find "$MODEL_DIR/overlay" -type f -print0 | sort -z)
+
 if [[ "${SKIP_UV:-0}" != 1 ]]; then
-    echo ">> Syncing Python environment (.venv) from uv.lock"
-    uv sync --locked --project "$REPO_DIR"
+    echo ">> Syncing Python environment ($MODEL_DIR/.venv) from uv.lock"
+    uv sync --locked --project "$MODEL_DIR"
 fi
 
 echo ">> Ready: $UPSTREAM_DIR"
