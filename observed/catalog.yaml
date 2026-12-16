@@ -1,0 +1,125 @@
+# Observed data sources for validation (see observed/README.md for conventions).
+#
+# status:  in_upstream  - shipped in PyPSA-GB's data/ or fetched by its workflow (model-specific copy;
+#                         re-acquire into data/observed/ to use it model-independently)
+#          planned      - to acquire
+#          acquired     - in data/observed/<id>/
+# access:  open | registration | licence
+# metrics: which validation comparisons the source serves
+#          dispatch (generation by carrier), demand, flows (boundary flows/limits), curtailment,
+#          constraint_costs, prices, interconnectors, annual_energy
+#
+# Fields marked "verify" were written from general knowledge and need checking at acquisition.
+
+sources:
+
+  - id: espeni
+    name: ESPENI - Elexon/NESO half-hourly generation and demand, incl. embedded wind and solar
+    provider: Wilson et al. (Zenodo), from Elexon and NESO data
+    url: https://zenodo.org/  # verify exact record for the version used
+    variables: [generation by fuel, embedded wind, embedded solar, interconnector flows, demand]
+    resolution: 30 min, national
+    coverage: 2008 onwards  # verify end date of latest release
+    access: open
+    status: in_upstream     # build/PyPSA-GB/data/demand/espeni.csv (also drives the model's demand)
+    metrics: [dispatch, demand, interconnectors]
+    notes: Upstream uses it as model INPUT (demand, nuclear availability) and calibration target;
+      validating against it is partly circular. Prefer an independent source for demand checks.
+
+  - id: elexon_bmrs
+    name: Elexon BMRS / Insights API - generation by fuel (FUELHH), per-unit metered output (B1610),
+      bids/offers and acceptances (BOD, BOALF), market index price (MID), balancing adjustments (DISBSAD)
+    provider: Elexon
+    url: https://bmrs.elexon.co.uk/api-documentation
+    resolution: 30 min; per BM unit
+    coverage: 2016 onwards for most datasets  # verify per dataset
+    access: open
+    status: in_upstream     # 2020-24 PN, MID and renewable bids cached in data/market/; BOD in data/market/elexon_bod
+    metrics: [dispatch, curtailment, prices, constraint_costs]
+    notes: Curtailment = accepted bids (BOALF) on wind BM units flagged as system/constraint actions.
+
+  - id: neso_constraint_flows_limits
+    name: NESO day-ahead constraint flows and limits (per boundary)
+    provider: NESO data portal
+    url: https://www.neso.energy/data-portal/day-ahead-constraint-flows-and-limits
+    resolution: 30 min, per boundary (SCOTEX, SSE-SP, B6, ESTEX, SEIMP, ...)
+    access: open
+    status: in_upstream     # data/validation/day_ahead_constraint_flows_limits.csv; cached via NESO API
+    metrics: [flows]
+    notes: Day-ahead forecast flows and limits, not outturn flows. Also used as model INPUT when
+      outage_schedule.source = neso, so do not score boundary flows against limits the model was given.
+
+  - id: neso_constraint_costs
+    name: NESO constraint costs and constraint breakdown (thermal, voltage, inertia)
+    provider: NESO data portal
+    url: https://www.neso.energy/data-portal/constraint-breakdown
+    resolution: daily / monthly
+    access: open
+    status: in_upstream     # data/validation/ covers 2019-21 only
+    metrics: [constraint_costs]
+
+  - id: neso_historic_demand
+    name: NESO historic demand data (ND, TSD, embedded wind and solar estimates, pumping, interconnectors)
+    provider: NESO data portal
+    url: https://www.neso.energy/data-portal/historic-demand-data
+    resolution: 30 min, national
+    access: open
+    status: planned
+    metrics: [demand, interconnectors]
+
+  - id: gridwatch
+    name: GridWatch - demand and generation by fuel
+    provider: GridWatch (templar.co.uk)
+    url: https://www.gridwatch.templar.co.uk
+    resolution: 5 min, national
+    access: open            # verify terms of reuse
+    status: planned
+    metrics: [dispatch, demand]
+    notes: Derived from Elexon/NESO feeds; useful as a cross-check and for sub-half-hourly checks.
+
+  - id: dukes
+    name: DUKES - Digest of UK Energy Statistics, electricity chapter (generation by fuel, plant capacities)
+    provider: DESNZ
+    url: https://www.gov.uk/government/collections/digest-of-uk-energy-statistics-dukes
+    resolution: annual (Energy Trends: quarterly)
+    access: open
+    status: in_upstream     # upstream uses DUKES plant lists as INPUT; annual generation tables to acquire
+    metrics: [annual_energy]
+    notes: Cheapest sanity check of annual energy by fuel; would have flagged biomass ~0 TWh and
+      waste_to_energy ~17.6 TWh in the default 2020 run.
+
+  - id: ref_curtailment
+    name: Renewable Energy Foundation - wind farm constraint payments and curtailed volumes
+    provider: REF
+    url: https://www.ref.org.uk/constraints/
+    resolution: per wind farm, per settlement period/day  # verify
+    access: open            # verify terms of reuse
+    status: planned
+    metrics: [curtailment]
+
+  - id: day_ahead_prices
+    name: GB day-ahead wholesale prices (N2EX / EPEX), or Elexon MID as an open proxy
+    provider: Nord Pool / EPEX SPOT; Elexon (MID)
+    url: https://www.nordpoolgroup.com/  # verify access
+    resolution: 60 min (day-ahead auction) / 30 min (MID)
+    access: licence         # exchange data; MID is open and already cached (elexon_bmrs)
+    status: planned
+    metrics: [prices]
+
+  - id: demand_ninja
+    name: Demand.ninja - weather-driven heating/cooling demand
+    provider: Renewables.ninja team
+    url: https://demand.ninja
+    resolution: hourly
+    access: registration
+    status: planned
+    metrics: [demand]
+    notes: A model, not an observation; use for weather-year demand, not as validation truth.
+
+  - id: smart_meter_adruk
+    name: Smart meter consumption data (ADR UK)
+    provider: ADR UK
+    url: https://datacatalogue.adruk.org/browser/dataset/382/1
+    access: licence         # academic licence application needed
+    status: planned
+    metrics: [demand]

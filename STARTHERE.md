@@ -1,68 +1,90 @@
-# PyPSA-GB
-A full exploration of the package including validation, and enhancement.
+# esm-gb
+Validation and enhancement of energy system models of Great Britain, starting with PyPSA-GB.
 
-This repo does **not** contain PyPSA-GB itself. It holds:
+This repo does **not** contain any model's code. Each model is pinned upstream and changed only
+through patches; the workflows, observed data and results around it are ours, and are written so
+that another GB model can be run through the same validation.
+
+| Path | What it is |
+|---|---|
+| `models/<model>/` | Everything specific to one model (today: `pypsa-gb`), see below |
+| `workflows/` | HPC job scripts; `common.sh` is the model-agnostic job setup they share |
+| `observed/` | Catalog and conventions for observed GB system data (files go in gitignored `data/`) |
+| `resources/analysis/` | Small run summaries we keep (`*_summary.json`) |
+| `runs/` | One folder per job: logs, provenance, model-native outputs (gitignored) |
+| `build/` | Model working copies, rebuilt by setup (gitignored) |
+
+### `models/pypsa-gb/`
 
 | Path | What it is |
 |---|---|
 | `UPSTREAM` | The upstream repo URL and the exact commit we run (`8e084af`, 2026-06-30) |
 | `patches/` | Every change we make to upstream files, one patch per change, each with a message saying *why*. **This is the change log.** |
-| `pyproject.toml`, `uv.lock` | The Python environment (uv), pinned to the versions upstream tested |
-| `setup.sh` | Clones upstream into `build/PyPSA-GB`, pins it, applies `patches/`, installs the environment |
+| `overlay/` | Files that are wholly ours but that upstream must find in its own tree, linked in at the same relative path. Today: our scenarios, `overlay/config/studies/esm-gb.yaml` |
+| `pyproject.toml`, `uv.lock`, `.python-version` | The Python environment (uv), pinned to the versions upstream tested |
+| `setup.sh` | Clones upstream into `build/PyPSA-GB`, pins it, applies `patches/`, links `overlay/`, installs `.venv` |
 | `export-patches.sh` | Saves changes you committed in `build/PyPSA-GB` back into `patches/` |
-| `workflows/` | scripts to build and run PyPSA-GB, perform validation and enhancement |
-| `resources/analysis/` | Baseline results we keep |
+| `model.sh` | The model's side of the contract with `workflows/common.sh`: where it runs, its log folders, its setup and provenance |
+| `outputs.txt` | The model-native outputs of one scenario, collected into each run |
 
-## Baseline
+Where things go:
+- **Patch**: any change to an upstream file.
+- **Overlay**: a new file upstream has to find inside its own folder (e.g. a scenario study). It may not replace an upstream file; `setup.sh` refuses.
+- **`workflows/`**: anything that drives the model from outside (job scripts, sweeps, plotting, notebooks).
 
-We start with using PyPSA-GB, off-the-shelf to understand how it works. Our goal is to run a **minimal, reproducible baseline** of the system.
+## Running on the HPC
 
-### Running locally
-
-```bash
-git clone https://github.com/esemsc-as4623/esm-gb.git
-cd esm-gb
-
-# Install uv once (see https://docs.astral.sh/uv/getting-started/installation/)
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Clone + pin + patch PyPSA-GB, and build .venv from uv.lock
-./setup.sh
-source .venv/bin/activate
-
-# Gurobi licence: a gurobi.lic in your home directory
-# (the PBS jobs write one from the WLS credentials in .env)
-
-cd build/PyPSA-GB
-
-# Dry run to check workflow
-snakemake --config scenario=Historical_2020_zonal --cores 4 -n -p
-
-# Generate cutouts
-snakemake -s Snakefile_cutouts --cores 1
-
-# Run the baseline scenarios explicitly
-snakemake --config scenario=Historical_2020_zonal --cores 4
-snakemake --config scenario=Historical_2020_reduced --cores 4
-snakemake --config scenario=Historical_2020_ETYS --cores 4
-snakemake --config scenario=Historical_2020_clustered --cores 4
-```
-
-### Running on HPC
+Nothing runs locally; every job is submitted to the HPC.
 
 ```bash
-cp .env.example .env        # then fill in the Gurobi WLS credentials
-curl -LsSf https://astral.sh/uv/install.sh | sh   # once, on a login node
-./setup.sh                  # once, on a login node (needs internet)
+cp .env.example .env                              # then fill in the Gurobi WLS credentials
+curl -LsSf https://astral.sh/uv/install.sh | sh    # once, on a login node
+models/pypsa-gb/setup.sh                          # once, on a login node (needs internet)
 
-qsub workflows/baseline.pbs           # submit from the repo root
-qsub workflows/runtime.pbs            # solver-scaling sweep
-# qstat -u {YOUR-USERNAME-HERE}
+qsub workflows/baseline.pbs                       # submit from the repo root
+qsub workflows/runtime.pbs                        # solver-scaling sweep
+# qstat -u $USER
 ```
 
-Each job re-runs `./setup.sh` first, so it always runs exactly the committed patches.
-Downloaded data and cutouts in `build/PyPSA-GB` are kept between runs.
-`baseline.pbs` copies `resources/analysis/` back into this repo at the end.
+Each job re-runs `setup.sh` first, so it always runs exactly the committed patches and overlay.
+Downloaded data and weather cutouts in `build/PyPSA-GB` are kept between runs.
+
+### Runs: where logs and outputs go
+
+Every job writes one folder, `runs/<UTC start>_<job name>_<job id>/` (`ESM_RUNS_DIR` moves `runs/`):
+
+```
+runs/20270115T093000Z_pypsa_gb_baseline_123456/
+  run.json             provenance: job, host, esm-gb commit, upstream pin + patches applied, uv.lock hash, timing, exit code
+  job.log              everything the job printed (also when it fails)
+  logs/
+    rules/             Snakemake rule logs written by this job, incl. solve_network_<scenario>.solver.log (raw solver log)
+    benchmarks/        Snakemake benchmark tables (time, memory per rule)
+    snakemake/         Snakemake's own log of each invocation
+  outputs/<scenario>/  model-native outputs (solved network .nc, result CSVs, market outputs, dashboards), per outputs.txt
+  runtime/             runtime.pbs only: runtime_runs.csv, per-thread benchmarks and solver logs
+runs/index.tsv         one line per finished job: run_id, status, exit code, model, scenarios
+```
+
+Logs are collected from the model's working copy when the job exits, keeping only files the job wrote.
+PBS still writes its own `<job name>.o<id>` file in the submit folder (gitignored); `job.log` holds the same output.
+Each scenario's `*_summary.json` is also copied to `resources/analysis/` for committing.
+The common results format (from its own repo, to be integrated) will be built from `outputs/<scenario>/`.
+
+### Our scenarios
+
+Our scenarios live in `models/pypsa-gb/overlay/config/studies/esm-gb.yaml`, not in patches to upstream's
+`scenarios.yaml`. Jobs load them with `PYPSA_GB_STUDIES=esm-gb` (set in `model.sh`). A study may only **add**
+scenarios: to vary an upstream one, give it a new ID there. Upstream v2.3.0 has this mechanism built in, so
+patch 0005 goes away when we move the pin.
+
+| Scenario | What |
+|---|---|
+| `Baseline_2020_clustered` | ETYS clustered to GSP zones, 7-13 Dec 2020, upstream defaults; replaces upstream's broken `Historical_2020_clustered` |
+| `Runtime_2020_{zonal,reduced,ETYS,clustered}_{1w,1m,1y}` | Solver-scaling study, with the shared dispatch calibration (`templates.calibration`) |
+
+The baseline also runs upstream's own `Historical_2020_zonal` and `Historical_2020_reduced` (1-7 Jan 2020) and
+`Historical_2020_ETYS` (7-13 Dec 2020), unchanged.
 
 ## Changes to upstream
 
@@ -70,39 +92,46 @@ The patches are the source of truth; this list is a summary.
 
 | Patch | Change | Why | Upstream status |
 |---|---|---|---|
-| 0001 | Move `Historical_20{19,20}_clustered` clustering settings out of `config:` | The clustering rule reads `boundaries_path` at the top level, so clustered runs failed | Bug in upstream; worth a PR |
-| 0002 | Catch pyproj failures in `add_to_network.py` | pyproj's compiled libraries can fail on the HPC and kill the run | Not upstream |
-| 0003 | Re-encode two plant names in `nominatim_cache_failures.txt` as UTF-8 | `UnicodeDecodeError` on Linux | Fixed upstream in f97dd70; drop when moving past it |
-| 0004 | Add 2020 to `cutouts_config.yaml` | Every baseline scenario uses 2020 weather | Local setting |
-| 0005 | Solve `Historical_2020_clustered` for one week (7-13 Dec 2020) | Test run | Local setting |
-| 0006 | `--config solver_threads=N` overrides solver threads | Thread sweep in `RUNTIME.pbs` | Not upstream |
-| 0007 | `Runtime_2020_*` scenarios | Solver-scaling study | Local |
+| 0001 | Catch pyproj failures in `add_to_network.py` | pyproj's compiled libraries can fail on the HPC and kill the run | Not upstream |
+| 0002 | Re-encode two plant names in `nominatim_cache_failures.txt` as UTF-8 | `UnicodeDecodeError` on Linux | Fixed upstream in f97dd70; drop when moving past it |
+| 0003 | Add 2020 to `cutouts_config.yaml` | Every baseline scenario uses 2020 weather | Local setting |
+| 0004 | `--config solver_threads=N` overrides solver threads | Thread sweep in `workflows/runtime.pbs` | Not upstream |
+| 0005 | `config_loader.py` loads `config/studies/<name>.yaml` named by `PYPSA_GB_STUDIES` | Our scenarios in our repo, not patches | Built into v2.3.0; drop when moving to it |
+| 0006 | Solver log to `logs/solve_network_<scenario>.solver.log` | Keep raw solver logs per scenario | Not upstream |
+
+Upstream issues we work around rather than patch:
+- `Historical_20{19,20}_clustered` nest their clustering keys under `config:`, where `rules/network_clustering.smk` does not read them, so they fail. Still so in v2.3.0. Our clustered scenarios set the keys at the top level. Worth reporting upstream.
 
 Not patched, on purpose:
 - `config/config.yaml` `run_scenarios`: every command passes `--config scenario=...`, which takes precedence over that list.
 - `envs/*.yaml`: replaced by `pyproject.toml` + `uv.lock`. Conda-only binaries (glpk, proj, pandoc, graphviz, libgdal-netcdf) are not needed with the PyPI wheels.
 
-## Making a new change to upstream code
+## Making a change to upstream code
 
 ```bash
-./setup.sh
+models/pypsa-gb/setup.sh
 cd build/PyPSA-GB            # on branch 'patched'
 # edit files, then commit with a message that says why:
 git commit -am "Short summary" -m "Why this was needed..."
 cd ../..
-./export-patches.sh         # writes patches/NNNN-*.patch
-git add patches && git commit -m "Add patch: ..."
+models/pypsa-gb/export-patches.sh   # writes models/pypsa-gb/patches/NNNN-*.patch
+git add models/pypsa-gb/patches && git commit -m "Add patch: ..."
 ```
 
-To change an existing patch, rewrite that commit in `build/PyPSA-GB` (`git commit --amend` for the latest, `git rebase -i` for an older one), then run `./export-patches.sh`.
-`setup.sh` refuses to run while `build/PyPSA-GB` has commits or edits not yet saved in `patches/` (`FORCE=1 ./setup.sh` discards them).
-
-Your own new files (job scripts, notebooks, analysis) go in this repo, not in patches.
+To change an existing patch, rewrite that commit in `build/PyPSA-GB` (`git commit --amend` for the latest, `git rebase -i` for an older one), then run `export-patches.sh`.
+`setup.sh` refuses to run while `build/PyPSA-GB` has commits or edits not yet saved in `patches/` (`FORCE=1` discards them).
 
 ## Moving to a newer upstream
 
-1. Set `UPSTREAM_REF` in `UPSTREAM` to the new commit or tag.
-2. Copy the version pins from that commit's `envs/pypsa-gb-stable.yaml` into `[tool.uv] constraint-dependencies` in `pyproject.toml`, then run `uv lock`.
-3. Run `./setup.sh`. If a patch no longer applies, `git am` stops on it: fix the conflict in `build/PyPSA-GB`, `git add` the files, `git am --continue`, then run `./export-patches.sh`. Drop patches upstream has made unnecessary (`git am --skip`).
+1. Set `UPSTREAM_REF` in `models/pypsa-gb/UPSTREAM` to the new commit or tag.
+2. Copy the version pins from that commit's `envs/pypsa-gb-stable.yaml` into `[tool.uv] constraint-dependencies` in `models/pypsa-gb/pyproject.toml`, then run `uv lock --project models/pypsa-gb`.
+3. Run `models/pypsa-gb/setup.sh`. If a patch no longer applies, `git am` stops on it: fix the conflict in `build/PyPSA-GB`, `git add` the files, `git am --continue`, then run `export-patches.sh`. Drop patches upstream has made unnecessary (`git am --skip`).
+4. Check `overlay/config/studies/esm-gb.yaml` against the new scenario schema.
 
-Status against upstream v2.3.0 (2026-11): patches 0002-0004 apply (0003 is already upstream), and 0001, 0005, 0006 and 0007 conflict, because v2.3.0 restructured `scenarios.yaml` (settings moved under `network:`) and `solve.smk`. Upgrading means reworking those four.
+Planned: v2.3.0 (checked 2026-12-16 with `git apply --check`). 0001 and 0002 apply cleanly (f97dd70 is not in v2.3.0, so 0002 is still needed). 0005 is built in: drop it. 0003, 0004 and 0006 do not apply cleanly (restructured `cutouts_config.yaml`, `solve.smk`, `solve_network.py`) and need reworking. The study file needs rewriting: v2.3.0 moved settings under `network:` and requires `targets`/`method`.
+
+## Adding another model
+
+Add `models/<name>/` with a `model.sh` (contract described at its top, see `models/pypsa-gb/model.sh`), an
+`outputs.txt`, and whatever pins and patches it needs; job scripts then call `esm_init <name>`. Validation
+works on the common results format and `observed/`, so it does not change.
