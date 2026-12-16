@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Wed, 5 Aug 2026 15:18:37 +0100
+Subject: [PATCH] Cutouts: also generate the 2020 weather cutout
+
+All baseline (Historical_2020_*) and runtime-study scenarios use 2020
+weather, but cutouts_config.yaml only listed 2015, so
+'snakemake -s Snakefile_cutouts' never built uk-2020.nc.
+---
+ config/cutouts_config.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/config/cutouts_config.yaml b/config/cutouts_config.yaml
+index eaa0807..3388de2 100644
+--- a/config/cutouts_config.yaml
++++ b/config/cutouts_config.yaml
+@@ -25,6 +25,7 @@ years_config:
+   # Manual list of years (used when method is "manual" or "all_scenarios_plus_manual")
+   years_to_generate:
+     - 2015
++    - 2020
+   
+   # Additional years to always include regardless of method
+   always_include: []  # Remove 2020 to focus on 2021 only

@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Wed, 5 Aug 2026 15:18:37 +0100
+Subject: [PATCH] Fix mis-encoded plant names in nominatim_cache_failures.txt
+
+"Fiddler's Ferry" and "Fiddler's Ferry GT" contained a non-UTF-8
+apostrophe byte, which raised UnicodeDecodeError when the file was read
+on Linux. They are re-encoded as UTF-8 (U+2019).
+
+Fixed upstream in f97dd70 (PyPSA-GB #53): drop this patch when moving
+UPSTREAM_REF past that commit.
+---
+ data/generators/nominatim_cache_failures.txt | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/data/generators/nominatim_cache_failures.txt b/data/generators/nominatim_cache_failures.txt
+index e1ffb9a..1167c94 100644
+--- a/data/generators/nominatim_cache_failures.txt
++++ b/data/generators/nominatim_cache_failures.txt
+@@ -68,8 +68,8 @@ Ferrybridge GT
+ Ferrybridge Multi-fuel
+ Ferrybridge Multi-fuel 2
+ Ffestiniog
+-Fiddler’s Ferry
+-Fiddler’s Ferry GT
++Fiddlerâ€™s Ferry
++Fiddlerâ€™s Ferry GT
+ Fife Power Station
+ Glanford Brigg (9)
+ Grain

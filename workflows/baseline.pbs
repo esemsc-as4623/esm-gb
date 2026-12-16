@@ -1,0 +1,51 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_baseline
+#PBS -l select=1:ncpus=4:mem=16gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+set -euo pipefail
+
+# Submit from the root of this repo: qsub BASELINE.pbs
+REPO_DIR="${PBS_O_WORKDIR}"
+UPSTREAM_DIR="$REPO_DIR/build/PyPSA-GB"
+cd "$REPO_DIR"
+
+# Load secrets and any optional runtime variables from the repo-local env file.
+set -a
+source .env
+set +a
+
+# Create a Gurobi Web License Service license file in the home directory.
+if [[ -z "${WLSACCESSID:-}" || -z "${WLSSECRET:-}" || -z "${LICENSEID:-}" ]]; then
+	echo "WLSACCESSID, WLSSECRET, or LICENSEID is not set in .env" >&2
+	exit 1
+fi
+umask 077
+cat > "$HOME/gurobi.lic" <<EOF
+WLSACCESSID=${WLSACCESSID}
+WLSSECRET=${WLSSECRET}
+LICENSEID=${LICENSEID}
+EOF
+
+# Pinned upstream + patches/ + Python env from uv.lock (gurobipy comes from
+# PyPI, so no conda or Gurobi module is needed). Prints the applied patches.
+export PATH="$HOME/.local/bin:$PATH"   # where the uv installer puts uv
+./setup.sh
+source "$REPO_DIR/.venv/bin/activate"
+python -c "import pypsa; print(f'PyPSA version: {pypsa.__version__}')"
+
+cd "$UPSTREAM_DIR"
+
+# Generate cutouts
+snakemake -s Snakefile_cutouts --cores 1
+
+# Run the baseline scenarios explicitly
+for scenario in Historical_2020_zonal Historical_2020_reduced Historical_2020_ETYS Historical_2020_clustered; do
+	snakemake --config scenario="$scenario" --cores "${PBS_NCPUS:-4}"
+done
+
+# Keep the analysis outputs in this repo (build/ is not committed).
+mkdir -p "$REPO_DIR/resources/analysis"
+cp -r resources/analysis/. "$REPO_DIR/resources/analysis/"

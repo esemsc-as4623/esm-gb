@@ -10,8 +10,8 @@ set -euo pipefail
 # Runtime sweep for solver scaling.
 #
 # Outputs:
-#   - benchmarks/runtime/*.txt  per-run benchmark snapshots
-#   - logs/runtime/runtime_runs.csv  summary table for plotting
+#   - benchmarks/runtime/*.txt  per-run benchmark snapshots (in this repo)
+#   - logs/runtime/runtime_runs.csv  summary table for plotting (in this repo)
 #
 # Default experiment matrix:
 #   spatial configs: zonal, reduced, ETYS, clustered ETYS/GSP
@@ -22,12 +22,10 @@ set -euo pipefail
 #   RUNTIME_SCENARIOS="Runtime_2020_ETYS_1w Runtime_2020_ETYS_1y"
 #   NCPU_SWEEP="1 2 4 8 16"
 
-# Load the cluster-provided conda distribution.
-module load miniforge/3
-module load Gurobi/13.0.1-GCCcore-14.3.0
-
-# PBS sets this to the directory you submitted the job from.
-cd "${PBS_O_WORKDIR}"
+# Submit from the root of this repo: qsub RUNTIME.pbs
+REPO_DIR="${PBS_O_WORKDIR}"
+UPSTREAM_DIR="$REPO_DIR/build/PyPSA-GB"
+cd "$REPO_DIR"
 
 # Load secrets and any optional runtime variables from the repo-local env file.
 set -a
@@ -47,23 +45,14 @@ WLSSECRET=${WLSSECRET}
 LICENSEID=${LICENSEID}
 EOF
 
-# Unload Gurobi module to avoid conflicts with the conda-installed version.
-module unload Gurobi/13.0.1-GCCcore-14.3.0
-
-# Activate conda from the loaded module.
-source "$HOME/miniforge3/etc/profile.d/conda.sh"
-
-# Match the environment name used in the project docs, or replace it with your own.
-if conda env list | awk '{print $1}' | grep -qx 'pypsa-gb-demo'; then
-	conda env update -n pypsa-gb-demo -f envs/pypsa-gb-demo.yaml --prune
-else
-	conda env create -f envs/pypsa-gb-demo.yaml
-fi
-conda activate pypsa-gb-demo
-
-# Check Python and key packages.
+# Pinned upstream + patches/ + Python env from uv.lock (gurobipy comes from
+# PyPI, so no conda or Gurobi module is needed). Prints the applied patches.
+export PATH="$HOME/.local/bin:$PATH"   # where the uv installer puts uv
+./setup.sh
+source "$REPO_DIR/.venv/bin/activate"
 python -c "import pypsa; print(f'PyPSA version: {pypsa.__version__}')"
-python -c "import snakemake; print('Snakemake OK')"
+
+cd "$UPSTREAM_DIR"
 
 # Ensure the 2020 weather cutout exists before the runtime sweep.
 # All scenarios in this experiment use 2020 weather/demand data, so this
@@ -77,8 +66,8 @@ fi
 runtime_scenarios=(${RUNTIME_SCENARIOS:-Runtime_2020_zonal_1w Runtime_2020_zonal_1y Runtime_2020_reduced_1w Runtime_2020_reduced_1y Runtime_2020_ETYS_1w Runtime_2020_ETYS_1m Runtime_2020_ETYS_1y Runtime_2020_clustered_1w Runtime_2020_clustered_1m Runtime_2020_clustered_1y})
 ncpus_sweep=(${NCPU_SWEEP:-1 2 4 8 16})
 
-mkdir -p benchmarks/runtime logs/runtime
-runtime_csv="logs/runtime/runtime_runs.csv"
+mkdir -p "$REPO_DIR/benchmarks/runtime" "$REPO_DIR/logs/runtime"
+runtime_csv="$REPO_DIR/logs/runtime/runtime_runs.csv"
 
 if [[ ! -f "$runtime_csv" ]]; then
 	echo "scenario,spatial_config,horizon,ncpus,benchmark_seconds,benchmark_hms,max_rss_mb,max_vms_mb,max_uss_mb,max_pss_mb,io_in_mb,io_out_mb,mean_load,cpu_time,benchmark_file" > "$runtime_csv"
@@ -129,7 +118,7 @@ run_runtime_case() {
 	local scenario="$1"
 	local ncpus="$2"
 	local benchmark_file="benchmarks/solve/solve_${scenario}.txt"
-	local archived_benchmark="benchmarks/runtime/${scenario}_ncpus${ncpus}.txt"
+	local archived_benchmark="$REPO_DIR/benchmarks/runtime/${scenario}_ncpus${ncpus}.txt"
 
 	echo "================================================================================"
 	echo "Running ${scenario} with ${ncpus} solver thread(s)"

@@ -1,37 +1,23 @@
-# file types
-*.docx
-*.log
+# Patched upstream clone, rebuilt by ./setup.sh
+build/
 
-resources/*
-!resources/analysis/
-!resources/analysis/**
-logs/
+# uv environment, rebuilt by ./setup.sh (uv.lock IS committed)
+.venv/
 
-# random folders
-.ipynb_checkpoints/
-__pycache__/
-.vscode/
-.claude/
-.snakemake/
-.pytest_cache/
-.jupyter_runtime/
-benchmarks/
-
-# large input files
-generators-p_max_pu.csv
-
-# misc files
-desktop.ini
-AGENTS.md
-temp_*
-*.bak
-
-# secrets / API tokens
+# Secrets (see .env.example)
 .env
 
-# HPC log files
-*.o*
-*.e*
+# Run outputs (resources/analysis/ is committed on purpose)
+logs/
+benchmarks/
 
-# data
-data/*
+# PBS job output, e.g. pypsa_gb_baseline.o12345
+*.o[0-9]*
+*.e[0-9]*
+
+# Editor / tool clutter
+__pycache__/
+.ipynb_checkpoints/
+.vscode/
+.claude/
+desktop.ini
