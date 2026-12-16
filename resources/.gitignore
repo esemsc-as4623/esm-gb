@@ -1,4 +1,7 @@
+# Only small run summaries are committed; full outputs (dashboards, notebooks, networks)
+# stay in runs/<run_id>/outputs/<scenario>/.
 *
-!analysis/
-!analysis/**
 !.gitignore
+!analysis/
+analysis/*
+!analysis/*_summary.json
