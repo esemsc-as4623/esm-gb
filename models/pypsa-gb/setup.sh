@@ -90,7 +90,23 @@ done < <(find "$MODEL_DIR/overlay" -type f -print0 | sort -z)
 
 if [[ "${SKIP_UV:-0}" != 1 ]]; then
     echo ">> Syncing Python environment ($MODEL_DIR/.venv) from uv.lock"
-    uv sync --locked --project "$MODEL_DIR"
+    # Shared-filesystem / HPC defaults (each can be overridden from the environment):
+    # a slow network should retry, not fail after 30 s; and the uv cache usually sits on a
+    # different filesystem from the venv (GPFS), where hardlinking fails, so copy instead.
+    export UV_HTTP_TIMEOUT="${UV_HTTP_TIMEOUT:-300}"
+    export UV_HTTP_RETRIES="${UV_HTTP_RETRIES:-5}"
+    export UV_LINK_MODE="${UV_LINK_MODE:-copy}"
+    # Wheels downloaded before a failure stay in the uv cache, so each attempt starts further on.
+    for attempt in 1 2 3; do
+        uv sync --locked --project "$MODEL_DIR" && break
+        if ((attempt == 3)); then
+            echo "!! uv sync failed 3 times. On a compute node without internet, run" >&2
+            echo "   models/pypsa-gb/setup.sh once on a login node first; jobs then install offline." >&2
+            exit 1
+        fi
+        echo "   uv sync failed (attempt $attempt/3); retrying in 10 s" >&2
+        sleep 10
+    done
 fi
 
 echo ">> Ready: $UPSTREAM_DIR"

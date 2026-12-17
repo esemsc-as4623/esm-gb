@@ -26,7 +26,10 @@ MODEL_OUTPUTS="$MODEL_DIR/outputs.txt"
 export PYPSA_GB_STUDIES=esm-gb
 
 model_setup() {
-    "$MODEL_DIR/setup.sh"
+    # Jobs install offline, from the uv cache filled by running setup.sh on a login node:
+    # compute nodes may have no (or slow) internet, and a job should not depend on it.
+    # Submit with `qsub -v UV_OFFLINE=0 ...` to allow downloads in the job.
+    UV_OFFLINE="${UV_OFFLINE:-1}" "$MODEL_DIR/setup.sh"
     # shellcheck disable=SC1091
     source "$MODEL_DIR/.venv/bin/activate"
     python -c "import pypsa, linopy; print(f'PyPSA {pypsa.__version__}, linopy {linopy.__version__}')"

@@ -47,6 +47,10 @@ qsub workflows/runtime.pbs                        # solver-scaling sweep
 ```
 
 Each job re-runs `setup.sh` first, so it always runs exactly the committed patches and overlay.
+Jobs install the Python environment **offline**, from the uv cache that `setup.sh` fills on the login node, so
+compute nodes never need internet (`qsub -v UV_OFFLINE=0 ...` to allow downloads). Run `setup.sh` on a login
+node again whenever `uv.lock` changes. On a slow network `setup.sh` retries (300 s timeout, 3 attempts; set
+`UV_HTTP_TIMEOUT` to change), and copies files rather than hardlinking them from the cache, which fails across GPFS filesystems.
 Downloaded data and weather cutouts in `build/PyPSA-GB` are kept between runs.
 
 ### Runs: where logs and outputs go
