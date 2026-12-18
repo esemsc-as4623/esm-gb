@@ -4,7 +4,7 @@
 #   esm_init pypsa-gb                 # run dir, logging, licence, model setup
 #   cd "$MODEL_WORKDIR"
 #   snakemake --config scenario=X --cores "$ESM_NCPUS"
-#   esm_collect_outputs X             # copy X's model-native outputs into the run dir
+#   esm_collect_outputs X [NAME]      # copy X's model-native outputs to outputs/<NAME, default X>/
 #
 # Each job gets one run directory, $ESM_RUNS_DIR/<run_id>/ (default runs/, gitignored):
 #
@@ -73,10 +73,10 @@ _esm_gurobi_licence() {
     export GRB_LICENSE_FILE="$dir/gurobi.lic"
 }
 
-# Copy one scenario's model-native outputs (model's outputs.txt) to outputs/<scenario>/.
+# Copy one scenario's model-native outputs (model's outputs.txt) to outputs/<name>/ (default: the scenario).
 esm_collect_outputs() {
-    local scenario="$1"
-    local dest="$ESM_RUN_DIR/outputs/$scenario" files=()
+    local scenario="$1" name="${2:-$1}"
+    local dest="$ESM_RUN_DIR/outputs/$name" files=()
     mkdir -p "$dest"
     # outputs.txt -> one path or glob per line (comments and blanks dropped) -> existing files
     mapfile -t files < <(
@@ -87,8 +87,8 @@ esm_collect_outputs() {
     if ((${#files[@]})); then
         (cd "$MODEL_WORKDIR" && cp --parents -p -t "$dest/" -- "${files[@]}")
     fi
-    echo ">> Collected ${#files[@]} output files of $scenario -> outputs/$scenario/"
-    ESM_COLLECTED+=("$scenario")
+    echo ">> Collected ${#files[@]} output files of $scenario -> outputs/$name/"
+    ESM_COLLECTED+=("$name")
     if declare -F model_after_collect >/dev/null; then
         model_after_collect "$scenario" "$dest"
     fi

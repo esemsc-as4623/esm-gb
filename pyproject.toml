@@ -22,6 +22,7 @@ prophet = ["prophet>=1.1"]
 esm-fetch-elexon = "esm.observed.elexon:main"
 esm-score = "esm.validation.score:main"
 esm-periods = "esm.periods.pipeline:main"
+esm-compare = "esm.validation.compare:main"
 
 [dependency-groups]
 dev = ["pytest"]

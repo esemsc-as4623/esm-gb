@@ -53,7 +53,7 @@ constraints = [
     { name = "pylint", specifier = "==4.0.2" },
     { name = "pypdf", specifier = "==6.21.4" },
     { name = "pyproj", specifier = "==3.7.2" },
-    { name = "pypsa", specifier = "==1.0.7" },
+    { name = "pypsa", specifier = "==1.2.4" },
     { name = "pyscipopt", specifier = "==5.6.0" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pytest-xdist", specifier = "==3.8.0" },
@@ -969,7 +969,7 @@ requires-dist = [
     { name = "pydeck" },
     { name = "pypdf" },
     { name = "pyproj", specifier = ">=3.0" },
-    { name = "pypsa", specifier = ">=1.0.7,<1.1" },
+    { name = "pypsa", specifier = "==1.2.4" },
     { name = "pyscipopt" },
     { name = "pytz" },
     { name = "pyxlsb" },
@@ -3131,7 +3131,7 @@ wheels = [
 
 [[package]]
 name = "pypsa"
-version = "1.0.7"
+version = "1.2.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "deprecation" },
@@ -3144,6 +3144,7 @@ dependencies = [
     { name = "networkx" },
     { name = "numpy" },
     { name = "pandas" },
+    { name = "platformdirs" },
     { name = "plotly" },
     { name = "pydeck" },
     { name = "scipy" },
@@ -3152,9 +3153,9 @@ dependencies = [
     { name = "validators" },
     { name = "xarray" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cb/f8/dfb73925255714c0a450849f3026537950839ec15d8ac11ab2e6f6f68e9e/pypsa-1.0.7.tar.gz", hash = "sha256:5f26d19eba7201c5a2f46413eef1b717bbb5f9bfedfb66d49c488c5c10f49064", size = 12850354, upload-time = "2026-01-13T13:23:30.941Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0b/d5/70dfa37ced22e112025258ac3b2069e443d9c59cd45b41656269e97660f1/pypsa-1.2.4.tar.gz", hash = "sha256:953e81f35e4a490a04493bc52b8ed4bfd2ddc14c7d2cfffdaa9fa348e0d123c5", size = 11026083, upload-time = "2026-06-27T14:33:35.536Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2b/4c/dfd10c54c2b43fafc319749cca75d2d12c141595db8bbdc075ff040f32bf/pypsa-1.0.7-py3-none-any.whl", hash = "sha256:cbda31994040fc9fa43bb94e82022a6752f9c99bda414d74232bf7fdefa2176e", size = 318592, upload-time = "2026-01-13T13:23:28.99Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/6b/52b76963e841531cdf85386389732ef1c47f9a3b393e86ea8144d96b2486/pypsa-1.2.4-py3-none-any.whl", hash = "sha256:d8b27fdb17d42d27e15650ceb5ae405dc58800b379345ae56b26b9a1c6067979", size = 369005, upload-time = "2026-06-27T14:33:33.221Z" },
 ]
 
 [[package]]

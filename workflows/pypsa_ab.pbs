@@ -1,0 +1,91 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_ab
+#PBS -l select=1:ncpus=8:mem=32gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+
+# A/B check of the PyPSA version: the same scenario(s), the same code, data and solver settings, built
+# and solved once under the reference environment (PyPSA 1.0.7, upstream's pin) and once under ours
+# (PyPSA 1.2.4, models/pypsa-gb/uv.lock). Differences beyond solver tolerance come from PyPSA alone.
+#
+# 1. Once, on a login node (jobs install offline), build the reference environment:
+#      PREPARE_ONLY=1 bash workflows/pypsa_ab.pbs
+# 2. Submit from the repo root:
+#      qsub workflows/pypsa_ab.pbs
+#      qsub -v AB_SCENARIOS="Runtime_2020_zonal_1w Historical_2020_zonal" workflows/pypsa_ab.pbs
+#
+# Writes runs/<run_id>/ (workflows/common.sh) with outputs/<scenario>__pypsa<version>/ for each
+# environment, and ab/<scenario>/compare.{md,json} (esm-compare) when the esm-gb environment is available.
+# Each switch of environment moves resources/network and resources/market aside (model.sh,
+# pypsa_gb_check_resources), so neither run reads networks the other built. Ours runs last, so the
+# working copy is left built with our version.
+
+ROOT="${PBS_O_WORKDIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+# The reference lock: esm-gb at the v2.3.0 move, before pypsa was pinned to 1.2.4.
+REF_COMMIT="${REF_COMMIT:-3c45549}"
+REF_DIR="$ROOT/build/pypsa-ref"
+
+make_ref_env() {
+    mkdir -p "$REF_DIR"
+    git -C "$ROOT" show "$REF_COMMIT:models/pypsa-gb/pyproject.toml" > "$REF_DIR/pyproject.toml"
+    git -C "$ROOT" show "$REF_COMMIT:models/pypsa-gb/uv.lock" > "$REF_DIR/uv.lock"
+    UV_HTTP_TIMEOUT="${UV_HTTP_TIMEOUT:-300}" UV_HTTP_RETRIES="${UV_HTTP_RETRIES:-5}" \
+    UV_LINK_MODE="${UV_LINK_MODE:-copy}" uv sync --locked --project "$REF_DIR"
+}
+
+if [[ "${PREPARE_ONLY:-0}" == 1 ]]; then
+    set -euo pipefail
+    export PATH="$HOME/.local/bin:$PATH"
+    UV_OFFLINE=0 make_ref_env
+    "$REF_DIR/.venv/bin/python" -c "import pypsa; print(f'reference env ready: PyPSA {pypsa.__version__}')"
+    exit 0
+fi
+
+source "$ROOT/workflows/common.sh"
+esm_init pypsa-gb                     # our environment (PyPSA 1.2.4), activated
+cd "$MODEL_WORKDIR"
+
+if ! UV_OFFLINE="${UV_OFFLINE:-1}" make_ref_env; then
+    echo "!! reference environment not installable offline: run PREPARE_ONLY=1 bash workflows/pypsa_ab.pbs on a login node" >&2
+    exit 1
+fi
+
+if [[ ! -f resources/atlite/cutouts/uk-2020.nc ]]; then
+	snakemake -s Snakefile_cutouts resources/atlite/cutouts/uk-2020.nc --cores 1
+fi
+
+scenarios=(${AB_SCENARIOS:-Runtime_2020_zonal_1w})
+declare -A solved                     # "<scenario>|<label>" -> collected solved network
+
+run_with() {
+	local venv="$1" version s label
+	# shellcheck disable=SC1091
+	source "$venv/bin/activate"
+	version="$(python -c 'import pypsa; print(pypsa.__version__)')"
+	echo "================================================================================"
+	echo "PyPSA $version ($venv)"
+	echo "================================================================================"
+	pypsa_gb_check_resources
+	for s in "${scenarios[@]}"; do
+		label="${s}__pypsa${version}"
+		snakemake --config scenario="$s" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS"
+		esm_collect_outputs "$s" "$label"
+		solved["$s|$version"]="$ESM_RUN_DIR/outputs/$label/resources/network/${s}_solved.nc"
+	done
+}
+
+run_with "$REF_DIR/.venv"
+ref_version="$("$REF_DIR/.venv/bin/python" -c 'import pypsa; print(pypsa.__version__)')"
+run_with "$MODEL_DIR/.venv"
+our_version="$(python -c 'import pypsa; print(pypsa.__version__)')"
+
+# Comparison (needs the esm-gb environment; if it cannot be installed offline, run esm-compare later
+# on the collected outputs).
+for s in "${scenarios[@]}"; do
+	(cd "$ESM_ROOT" && UV_OFFLINE="${UV_OFFLINE:-1}" uv run --locked esm-compare \
+		"${solved[$s|$ref_version]}" "${solved[$s|$our_version]}" \
+		--mapping models/pypsa-gb/carriers.yaml --labels "pypsa $ref_version" "pypsa $our_version" \
+		--out "$ESM_RUN_DIR/ab/$s") \
+		|| echo "!! esm-compare did not run for $s; run it on outputs/${s}__pypsa*/ later" >&2
+done

@@ -12,7 +12,12 @@ requires-python = ">=3.11,<3.13"
 # but the conda env only got them as indirect dependencies.
 dependencies = [
     # Core PyPSA ecosystem
-    "pypsa>=1.0.7,<1.1",   # upstream: 1.2 builds market LPs 2-3x slower; 1.3 needs pandas 3
+    # pypsa: 1.2.4, NOT upstream's 1.0.7 (<1.1). Our translator project imports solved networks and
+    # handoffs with 1.2.4, and the 2026-12 HPC runs already used it. Known cost: upstream measured market
+    # LPs building 2-3x slower on 1.2, and the market's unit-commitment path fails 4 upstream tests on
+    # 1.2.4 (tests/unit/test_wholesale_commitment.py); patch that before any market/UC scenario.
+    # 1.3 needs pandas 3. See STARTHERE.md "PyPSA version".
+    "pypsa==1.2.4",
     "atlite>=0.3",
     "linopy>=0.9.1",       # upstream: direct solver transfer halves market-window time
     "powerplantmatching>=0.5.15",
@@ -109,7 +114,7 @@ package = false
 # (pandas 3, PyPSA 1.4, linopy 0.10, ...), which the pinned code was not written for.
 # When you move UPSTREAM_REF, copy the pins from that commit's pypsa-gb-stable.yaml.
 constraint-dependencies = [
-    "pypsa==1.0.7",
+    "pypsa==1.2.4",                     # deliberately not upstream's 1.0.7 (see dependencies)
     "atlite==0.4.1",
     "linopy==0.9.1",
     "powerplantmatching==0.7.1",
