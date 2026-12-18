@@ -12,70 +12,50 @@ match (previously hard-coded to 4).
 Needed by workflows/runtime.pbs to sweep solver thread counts (1-16) without
 editing config files between runs.
 ---
- rules/solve.smk | 25 +++++++++++++++++++++----
- 1 file changed, 21 insertions(+), 4 deletions(-)
+ rules/solve.smk | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
 
 diff --git a/rules/solve.smk b/rules/solve.smk
-index 6222f35..27c908b 100644
+index 0d300e3..78a4340 100644
 --- a/rules/solve.smk
 +++ b/rules/solve.smk
-@@ -46,6 +46,13 @@ def _get_solver_config(scenario_id=None):
-     else:
+@@ -50,6 +50,12 @@ def _get_solver_config(scenario_id=None):
          # Last resort: main config
-         solver_config = _cfg.get("solver", {})
-+
-+    runtime_threads = _cfg.get("solver_threads")
-+    if runtime_threads is not None:
-+        try:
-+            runtime_threads = int(runtime_threads)
-+        except (TypeError, ValueError):
-+            runtime_threads = None
+         solver_config = _cfg.get("solve", {}).get("solver", {})
      
-     # Get solver name (default to gurobi per defaults.yaml)
++    # `--config solver_threads=N` overrides the scenario's threads (thread-scaling studies).
++    solver_config = dict(solver_config)
++    runtime_threads = _runtime_threads()
++    if runtime_threads is not None:
++        solver_config["threads"] = runtime_threads
++
+     # Get solver name (default to gurobi per config/defaults/base/solve.yaml)
      solver_name = solver_config.get("name", "gurobi")
-@@ -53,7 +60,7 @@ def _get_solver_config(scenario_id=None):
-     # Build solver options based on solver type
-     if solver_name == "gurobi":
-         solver_options = {
--            "threads": solver_config.get("threads", 4),
-+            "threads": runtime_threads if runtime_threads is not None else solver_config.get("threads", 4),
-             "method": solver_config.get("method", 2),
-             "crossover": solver_config.get("crossover", 0),
-             "BarHomogeneous": solver_config.get("BarHomogeneous", 1),
-@@ -67,15 +74,25 @@ def _get_solver_config(scenario_id=None):
-         }
-     elif solver_name == "highs":
-         solver_options = {
--            "threads": solver_config.get("threads", 4),
-+            "threads": runtime_threads if runtime_threads is not None else solver_config.get("threads", 4),
-             "log_to_console": False,
-         }
-     else:
-         # Generic options for other solvers
--        solver_options = {"threads": solver_config.get("threads", 4)}
-+        solver_options = {"threads": runtime_threads if runtime_threads is not None else solver_config.get("threads", 4)}
+     
+@@ -79,6 +85,17 @@ def _get_solver_config(scenario_id=None):
      
      return solver_name, solver_options
  
++def _runtime_threads():
++    """`--config solver_threads=N` as an int, or None when unset or not a number."""
++    try:
++        return int(_cfg["solver_threads"])
++    except (KeyError, TypeError, ValueError):
++        return None
++
 +def _get_effective_threads(scenario_id=None):
-+    """Return the thread count Snakemake should reserve for the solve rule."""
-+    runtime_threads = _cfg.get("solver_threads")
-+    if runtime_threads is not None:
-+        try:
-+            return int(runtime_threads)
-+        except (TypeError, ValueError):
-+            pass
++    """The thread count Snakemake reserves for the solve rule: the solver's own."""
 +    return _get_solver_config(scenario_id)[1].get("threads", 4)
 +
  def _regex_from_list(items):
      """Generate regex pattern that matches exactly the items in the list."""
      if not items:
-@@ -241,7 +258,7 @@ rule solve_network:
+@@ -247,7 +264,7 @@ rule solve_network:
          "benchmarks/solve/solve_{scenario}.txt"
      conda:
          "../envs/pypsa-gb.yaml"
 -    threads: 4
 +    threads: lambda wildcards: _get_effective_threads(wildcards.scenario)
      wildcard_constraints:
-         scenario=SCENARIO_REGEX
+         scenario=SOLVE_SCENARIO_REGEX
      params:

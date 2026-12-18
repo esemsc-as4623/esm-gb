@@ -2,77 +2,71 @@
 # esm-gb study: our own PyPSA-GB scenarios
 # ══════════════════════════════════════════════════════════════════════════════
 # setup.sh links this file to build/PyPSA-GB/config/studies/esm-gb.yaml, and the
-# job scripts load it with PYPSA_GB_STUDIES=esm-gb (patch 0005; native in v2.3.0).
+# job scripts load it with PYPSA_GB_STUDIES=esm-gb (upstream's studies mechanism,
+# config/studies/README.md; a flat file is a study too).
 #
-# Rules:
+# Rules (upstream's, config/config_loader.py):
 #   - Only ADD scenarios. Redefining an upstream scenario ID is an error; to vary an
 #     upstream scenario, give it a new ID here.
-#   - Settings inherit from upstream config/defaults.yaml, exactly as in scenarios.yaml.
-#   - 'templates' is not a scenario: it holds YAML anchors, merged with '<<:'.
-#     '<<:' is a shallow merge: a scenario that sets e.g. 'marginal_costs' itself
-#     replaces the template's whole 'marginal_costs' block.
+#   - Settings are merged over config/defaults/ (base, then the method/source/dispatch
+#     overlays), then 'inherits' templates left to right (deep merge; two parents may
+#     not set the same leaf differently), then the entry's own settings.
+#   - Every new ID writes targets and method (here through the 'historical_2020' template).
+#   - Keys are nested by domain; an old key path (e.g. top-level 'clustering') is refused.
+#     `python config/config_loader.py --explain <id> --path <key>` shows where a value comes from.
 #
-# Written for the pinned upstream (8e084af). v2.3.0 moved many keys (e.g. clustering
-# and transmission under 'network:', 'targets'/'method' required); rewrite this file
-# when moving the pin.
+# Written for upstream v2.3.0.
 # ══════════════════════════════════════════════════════════════════════════════
 
 templates:
 
-  year_2020: &year_2020
+  historical_2020:
+    targets: {source: historical, edition: null, pathway: null}
+    method: historical
     modelled_year: 2020
     renewables_year: 2020
     demand_year: 2020
 
-  # ETYS clustered to GSP regions (the clustering keys at the top level of
-  # 'clustering', which is where rules/network_clustering.smk reads them; upstream's
-  # Historical_20{19,20}_clustered nest them under 'config:' and fail).
-  gsp_clustering: &gsp_clustering
-    enabled: true
-    method: spatial
-    boundaries_path: "data/network/GSP/GSP_regions_27700_20250109.geojson"
-    cluster_column: "GSPs"
-    bus_crs: "EPSG:27700"     # ETYS buses use OSGB36 (British National Grid)
-    boundary_crs: "EPSG:27700"
-    fallback: "nearest_centroid"
-    convert_transformers_to_lines: true
+  # ETYS clustered to GSP regions: upstream's gsp_spatial preset (config/clustering.yaml),
+  # the same keys our pre-v2.3.0 template set by hand.
+  gsp_clustered:
+    network_model: ETYS
+    network:
+      clustering: gsp_spatial
 
   # Dispatch calibration, shared by every rung of the resolution ladder so that
   # differences between rungs come from resolution, not from cost assumptions.
-  # Mirrors upstream's own Validation_2020 calibration, without its market
-  # (two-stage) setup, NESO boundary limits, aggregation and wind factors.
+  # Mirrors upstream's validation_2020 template (config/studies/validation_2020/),
+  # without its two-stage market, aggregation, outage schedule and fleet overrides.
   #
   # Why: the default config (Runtime_2020_zonal_1y, 2026-12) gave biomass ~0 TWh,
-  # because its fuel-cost MC (~£70-80/MWh) ignores ROC income (fixed by
-  # biofuel_subsidy), and waste_to_energy ~17.6 TWh = 2,023 MW running every hour of
-  # 2020, because nothing limits its availability (fixed by thermal_availability_factors).
-  # empirical_calibration fits thermal and renewable MCs to ELEXON data (2020-24 are
-  # cached offline in data/market/elexon_calibration_cache.tar.gz; other years
-  # need the ELEXON API). TO CONFIRM against observed 2020 data before re-running.
-  calibration: &calibration
-    subsidy_tracking:
-      enabled: true
-      roc_eligibility_years: 20
-      fes_cfd_fractions:
-        wind_offshore: 1.0
-        wind_onshore: 0.3
-        solar_pv: 0.5
+  # because its fuel-cost MC ignores ROC income (fixed by biofuel_subsidy), and
+  # waste_to_energy ~17.6 TWh, because nothing limits its availability (fixed by
+  # thermal.availability_factors). empirical_calibration fits thermal and renewable
+  # MCs to same-year ELEXON data: declared as fitted in models/pypsa-gb/observed_inputs.yaml,
+  # so esm-score marks generation and price in the same period as leaked.
+  # support.labels and support.dispatch_costs are on by default in v2.3.0; kept explicit.
+  calibration:
+    support:
+      labels:
+        enabled: true
+      dispatch_costs:
+        enabled: true
     marginal_costs:
       nuclear_mc: 10.0
       empirical_calibration:
         enabled: true
-      subsidies:
-        enabled: true
       biofuel_subsidy:
         enabled: true
-    thermal_availability_factors:
-      enabled: true
+    thermal:
+      availability_factors:
+        enabled: true
 
-  week_2020: &week_2020
+  week_2020:
     solve_period: {enabled: true, start: "2020-01-01 00:00", end: "2020-01-07 23:00"}
-  month_2020: &month_2020
+  month_2020:
     solve_period: {enabled: true, start: "2020-01-01 00:00", end: "2020-01-31 23:00"}
-  year_2020_period: &year_2020_period
+  year_2020_period:
     solve_period: {enabled: true, start: "2020-01-01 00:00", end: "2020-12-31 23:00"}
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -81,16 +75,14 @@ templates:
 # The other three baseline scenarios are upstream's own, unchanged:
 # Historical_2020_zonal and Historical_2020_reduced (1-7 Jan 2020) and
 # Historical_2020_ETYS (7-13 Dec 2020, upstream's peak-demand week).
-# Upstream's Historical_2020_clustered fails (clustering keys under 'config:') and,
-# as written, solves the full year; this replaces it, with the working clustering
-# keys and the same 7-13 Dec 2020 week as Historical_2020_ETYS, so the clustered
+# Upstream's Historical_2020_clustered still nests its clustering keys under 'config:'
+# in v2.3.0 and, as written, solves the full year; this replaces it, with the gsp_spatial
+# preset and the same 7-13 Dec 2020 week as Historical_2020_ETYS, so the clustered
 # and full ETYS networks can be compared on identical snapshots.
 
 Baseline_2020_clustered:
-  <<: *year_2020
+  inherits: [historical_2020, gsp_clustered]
   description: "2020 Historical - ETYS clustered to GSP zones - 7-13 Dec 2020 (as Historical_2020_ETYS)"
-  network_model: "ETYS"
-  clustering: *gsp_clustering
   solve_period: {enabled: true, start: "2020-12-07 00:00", end: "2020-12-13 23:00"}
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -98,54 +90,48 @@ Baseline_2020_clustered:
 # ──────────────────────────────────────────────────────────────────────────────
 
 Runtime_2020_zonal_1w:
-  <<: [*year_2020, *calibration, *week_2020]
+  inherits: [historical_2020, calibration, week_2020]
   description: "Runtime study - 2020 Zonal Network - 1 week"
-  network_model: "Zonal"
+  network_model: Zonal
 
 Runtime_2020_zonal_1y:
-  <<: [*year_2020, *calibration, *year_2020_period]
+  inherits: [historical_2020, calibration, year_2020_period]
   description: "Runtime study - 2020 Zonal Network - 1 year"
-  network_model: "Zonal"
+  network_model: Zonal
 
 Runtime_2020_reduced_1w:
-  <<: [*year_2020, *calibration, *week_2020]
+  inherits: [historical_2020, calibration, week_2020]
   description: "Runtime study - 2020 Reduced Network - 1 week"
-  network_model: "Reduced"
+  network_model: Reduced
 
 Runtime_2020_reduced_1y:
-  <<: [*year_2020, *calibration, *year_2020_period]
+  inherits: [historical_2020, calibration, year_2020_period]
   description: "Runtime study - 2020 Reduced Network - 1 year"
-  network_model: "Reduced"
+  network_model: Reduced
 
 Runtime_2020_ETYS_1w:
-  <<: [*year_2020, *calibration, *week_2020]
+  inherits: [historical_2020, calibration, week_2020]
   description: "Runtime study - 2020 ETYS Network - 1 week"
-  network_model: "ETYS"
+  network_model: ETYS
 
 Runtime_2020_ETYS_1m:
-  <<: [*year_2020, *calibration, *month_2020]
+  inherits: [historical_2020, calibration, month_2020]
   description: "Runtime study - 2020 ETYS Network - 1 month"
-  network_model: "ETYS"
+  network_model: ETYS
 
 Runtime_2020_ETYS_1y:
-  <<: [*year_2020, *calibration, *year_2020_period]
+  inherits: [historical_2020, calibration, year_2020_period]
   description: "Runtime study - 2020 ETYS Network - 1 year"
-  network_model: "ETYS"
+  network_model: ETYS
 
 Runtime_2020_clustered_1w:
-  <<: [*year_2020, *calibration, *week_2020]
+  inherits: [historical_2020, calibration, week_2020, gsp_clustered]
   description: "Runtime study - 2020 ETYS clustered to GSP zones - 1 week"
-  network_model: "ETYS"
-  clustering: *gsp_clustering
 
 Runtime_2020_clustered_1m:
-  <<: [*year_2020, *calibration, *month_2020]
+  inherits: [historical_2020, calibration, month_2020, gsp_clustered]
   description: "Runtime study - 2020 ETYS clustered to GSP zones - 1 month"
-  network_model: "ETYS"
-  clustering: *gsp_clustering
 
 Runtime_2020_clustered_1y:
-  <<: [*year_2020, *calibration, *year_2020_period]
+  inherits: [historical_2020, calibration, year_2020_period, gsp_clustered]
   description: "Runtime study - 2020 ETYS clustered to GSP zones - 1 year"
-  network_model: "ETYS"
-  clustering: *gsp_clustering

@@ -1,4 +1,4 @@
 # The upstream project and the exact commit our patches apply to.
 # Sourced by setup.sh and export-patches.sh.
 UPSTREAM_URL=https://github.com/andrewlyden/PyPSA-GB.git
-UPSTREAM_REF=8e084afe4fb2d4be86f270d3f12ad3315eee2a3a   # master, 2026-06-30 "Merge branch 'demand_fix'"
+UPSTREAM_REF=4f101596d7415f358e369488be8c191c8b0e20c4   # tag v2.3.0, 2026-11-23 "PyPSA-GB v2.3.0 (#52)"

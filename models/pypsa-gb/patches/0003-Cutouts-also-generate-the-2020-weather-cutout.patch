@@ -11,14 +11,14 @@ weather, but cutouts_config.yaml only listed 2015, so
  1 file changed, 1 insertion(+)
 
 diff --git a/config/cutouts_config.yaml b/config/cutouts_config.yaml
-index eaa0807..3388de2 100644
+index 8ddedc2..684e379 100644
 --- a/config/cutouts_config.yaml
 +++ b/config/cutouts_config.yaml
-@@ -25,6 +25,7 @@ years_config:
-   # Manual list of years (used when method is "manual" or "all_scenarios_plus_manual")
+@@ -15,6 +15,7 @@ years_config:
+   # Years for "manual" and "all_scenarios_plus_manual"
    years_to_generate:
      - 2015
 +    - 2020
    
-   # Additional years to always include regardless of method
-   always_include: []  # Remove 2020 to focus on 2021 only
+   # Years added whatever the method
+   always_include: []
