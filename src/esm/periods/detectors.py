@@ -13,8 +13,8 @@ Methods
                   robust z-scored per hour-of-day; flag |z| > k.
     mstl          MSTL decomposition (statsmodels; daily and weekly seasonality, trend window ~ a month
                   so the annual cycle goes to trend); flag robust |z| of the remainder > k.
-    ewma          EWMA control chart on a residual (from profile_z by default): flags SUSTAINED
-                  departures (multi-day events) rather than single spikes.
+    ewma          EWMA of a residual (from profile_z by default), scaled by its own robust spread
+                  (autocorrelation-safe); flags SUSTAINED departures (multi-day events), not single spikes.
     prophet       Prophet (daily, weekly, yearly seasonality); flag observations outside the
                   (1 - alpha) prediction interval; score = residual / half-interval width.
     vmbt          Variable-duration mean-below-threshold drought detection (Kittel & Schill,
@@ -93,8 +93,10 @@ def ewma(s: pd.Series, lam: float = 0.05, L: float = 3.0, side: str = "both",
     resid = (s - climatology(s)) if base == "profile" else s - s.mean()
     z = _robust_z(resid)
     e = z.ewm(alpha=lam, adjust=False).mean()
-    limit = L * np.sqrt(lam / (2 - lam))          # control limit for unit-variance input
-    score = e / limit
+    # The textbook limit L*sqrt(lam/(2-lam)) assumes independent inputs; hourly residuals are strongly
+    # autocorrelated, so the EWMA varies far more and that limit flagged 20-50% of hours. Scale the EWMA
+    # by its own robust spread instead: flag |robust z of the EWMA| > L.
+    score = _robust_z(e) / L
     return _out(score, _side(score, 1.0, side))
 
 
