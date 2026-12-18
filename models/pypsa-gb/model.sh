@@ -22,7 +22,7 @@ MODEL_LOG_DIRS=(
 )
 MODEL_OUTPUTS="$MODEL_DIR/outputs.txt"
 
-# Our scenarios (overlay/config/studies/esm-gb.yaml); read by patch 0005 / v2.3.0's loader.
+# Our scenarios (overlay/config/studies/esm-gb.yaml), loaded by upstream's studies mechanism.
 export PYPSA_GB_STUDIES=esm-gb
 
 model_setup() {
@@ -44,9 +44,14 @@ model_provenance() {
     echo "uv_lock_sha256=$(sha256sum "$MODEL_DIR/uv.lock" | cut -d' ' -f1)"
 }
 
-# Keep the small run summary in the repo (resources/analysis/ commits only *_summary.json).
+# After a scenario's outputs are collected:
+#  - write its leakage declarations (observed data fed into the run, resolved from the exact config
+#    used) to <dir>/observed_inputs.json; esm-score refuses to score without them;
+#  - keep the small run summary in the repo (resources/analysis/ commits only *_summary.json).
 model_after_collect() {
     local scenario="$1" dir="$2"
+    (cd "$MODEL_WORKDIR" && python "$MODEL_DIR/declare_inputs.py" "$scenario" "$dir/observed_inputs.json") \
+        || echo "!! could not write observed-input declarations for $scenario" >&2
     local summary="$dir/resources/analysis/${scenario}_summary.json"
     if [[ -f "$summary" ]]; then
         mkdir -p "$ESM_ROOT/resources/analysis"

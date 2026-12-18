@@ -1,0 +1,37 @@
+[project]
+name = "esm-gb"
+version = "0.1.0"
+description = "Model-agnostic tooling for esm-gb: observed-data fetchers, adapters and validation scoring"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pandas>=2.1",
+    "pyarrow",
+    "pyyaml",
+    "requests",
+    "xarray",
+    "netcdf4",
+    "statsmodels>=0.14",
+    "holidays",
+]
+
+[project.optional-dependencies]
+prophet = ["prophet>=1.1"]
+
+[project.scripts]
+esm-fetch-elexon = "esm.observed.elexon:main"
+esm-score = "esm.validation.score:main"
+esm-periods = "esm.periods.pipeline:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/esm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,85 @@
+# Out-of-distribution period detection: [signal] x [method] -> periods -> windows -> splits.
+# Run: uv run esm-periods --config validation/periods.yaml --out data/derived/periods/<tag>
+# Signals: src/esm/periods/signals.py. Methods and their parameters: src/esm/periods/detectors.py.
+seed: 0
+per_year: true                  # detect within each calendar year: price/demand regime shifts between
+                                # years (2021-22 crisis, demand decline) must not read as anomalies
+elexon_version: null            # null = latest under data/observed/elexon_bmrs/
+period: {start: 2019-01-01, end: 2026-01-01}
+
+# side: high | low | both (direction of interest; default both). vmbt ignores it (droughts are low).
+runs:
+  - signal: vre_cf
+    side: low
+    methods:
+      vmbt: {frac_of_mean: 0.3, min_hours: 24}   # 0.5 flagged 28% of hours: too loose for a drought
+      profile_z: {k: 2.5}
+      ewma: {lam: 0.05, L: 3.0}
+      mstl: {k: 3.0}
+      prophet: {alpha: 0.01}
+  - signal: residual_load
+    side: high
+    methods:
+      quantile: {q: 0.99}
+      profile_z: {k: 3.0}
+      ewma: {lam: 0.05, L: 3.0}
+      mstl: {k: 3.5}
+      prophet: {alpha: 0.01}
+  - signal: demand
+    methods:
+      profile_z: {k: 3.0}
+      ewma: {lam: 0.05, L: 3.0}
+      mstl: {k: 3.5}
+      prophet: {alpha: 0.01}
+  - signal: price
+    methods:
+      quantile: {q: 0.99}
+      profile_z: {k: 3.0}
+      ewma: {lam: 0.05, L: 3.0}
+      mstl: {k: 3.5}
+      prophet: {alpha: 0.01}
+  - signal: price_spread
+    side: high
+    methods:
+      quantile: {q: 0.99}
+      ewma: {lam: 0.05, L: 3.0}
+  - signal: system_price
+    side: high
+    methods:
+      quantile: {q: 0.99}
+      profile_z: {k: 3.0}
+      mstl: {k: 3.5}
+  - signal: imbalance
+    side: high
+    methods:
+      quantile: {q: 0.99}
+      profile_z: {k: 3.0}
+      ewma: {lam: 0.05, L: 3.0}
+  - signal: ic_net
+    methods:
+      profile_z: {k: 3.0}
+      ewma: {lam: 0.05, L: 3.0}
+  - signal: wind
+    side: high
+    methods:
+      quantile: {q: 0.99}
+      ewma: {lam: 0.05, L: 3.0}
+
+events: {merge_gap_hours: 6, min_hours: 3}
+
+windows:
+  length_days: 7
+  step_days: 1
+  categories:                    # which signals define each kind of out-of-distribution period
+    dunkelflaute: [vre_cf, residual_load]
+    high_price: [price, price_spread, system_price]
+    grid_stress: [imbalance, system_price]
+    demand: [demand]
+    high_wind: [wind]            # proxy for congestion / curtailment until BOALF and NESO constraint data are in
+    interconnector: [ic_net]
+
+splits:
+  years: [2020, 2021, 2022, 2023, 2024, 2025]
+  test_per_category: 1           # most out-of-distribution window of each category, per year
+  train_windows: 8               # least out-of-distribution windows, at most one per month
+  buffer_days: 7                 # no train window within this of a test window
