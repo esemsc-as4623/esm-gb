@@ -53,6 +53,23 @@ its official validation.
 For the capacity-expansion step we should borrow practices 2, 3 and 4, which are tests on model
 outputs that need no observations.
 
+## open-TYNDP: how a PyPSA-Eur expansion setup is benchmarked
+
+open-TYNDP (Open Energy Transition) reproduced ENTSO-E's TYNDP 2024 (NT, 2030 and 2040, CY2009) with
+PyPSA-Eur, and now tracks TYNDP 2026 [V: open-tyndp.openenergytransition.org results, methodology, FAQ; repo
+`config/benchmarking.default.yaml`, `scripts/sb/make_benchmark.py`, `scripts/cba/make_cba_benchmark.py`].
+- It reproduces first, then extends: the 2024 replication is frozen on branch `tyndp-2024` (v0.9.2).
+- The primary reference is TYNDP's hourly Market Model output files; the Scenarios Report comes second.
+- It harmonises exogenous inputs only (PEMMDB, PECD, NTCs, nodes). Where public inputs and the reference's
+  fixed values disagree, it takes the reference's.
+- Metric suite (Wen et al. 2022, Table 1): sMPE, sMAPE, sMdAPE, RMSLE, growth error, missing pairs, per
+  table × carrier × bus/country. A pooled total row; no composite score; no pass or fail thresholds.
+- The cost-benefit analysis is checked against TYNDP's B1–B4 indicators (an average of 5 models, outliers
+  removed): sMAPE and sMdAPE over 126 projects.
+- Deviations are documented and traced to modelling choices. Benchmarks are published on Zenodo with every
+  release (doi:10.5281/zenodo.18608105 for the 2024 cycle). CI runs reduced solves plus the benchmark.
+- How we use it: `validation/PLAN.md` §2c; metrics in `esm.validation.metrics.benchmark_metrics`.
+
 ## What "good" looks like in published backcasts
 
 | Metric (hourly wholesale price) | Normal years | Crisis (2022) | Source |

@@ -92,3 +92,37 @@ def skill(model: pd.Series, obs: pd.Series, baseline: pd.Series) -> dict:
     return {"n": len(idx), "rmae": mae_m / mae_b if mae_b else np.nan,
             "skill_mae": 1 - mae_m / mae_b if mae_b else np.nan,
             "skill_mse": 1 - mse_m / mse_b if mse_b else np.nan}
+
+
+# -- benchmark accuracy suite (Wen, Jaxa-Rozen & Trutnevyte 2022, Appl. Energy 325:119906, Table 1) --------
+# The suite open-TYNDP reports per benchmark table (scripts/sb/make_benchmark.py), for comparing a model
+# with a reference study across indicators (capacity, energy, flows by carrier and zone), not for hourly
+# series. Same conventions as open-TYNDP so numbers are comparable: eps in the denominators, pairs with a
+# missing side dropped and counted, no composite score.
+
+BENCH_EPS = 1e-6
+
+
+def benchmark_metrics(model: pd.Series, ref: pd.Series) -> dict:
+    """sMPE (signed bias), sMAPE, sMdAPE (shares, bounded by 2), RMSLE, over pairs indexed alike."""
+    m, r = model.align(ref, join="outer")
+    missing = int((m.isna() | r.isna()).sum())
+    ok = m.notna() & r.notna()
+    m, r = m[ok].astype(float), r[ok].astype(float)
+    den = (m.abs() + r.abs()) / 2 + BENCH_EPS
+    ratio = (m + BENCH_EPS) / (r + BENCH_EPS)
+    return {"sMPE": float(((m - r) / den).mean()), "sMAPE": float(((m - r).abs() / den).mean()),
+            "sMdAPE": float(((m - r).abs() / den).median()),
+            "RMSLE": float(np.sqrt((np.log(ratio.where(ratio > 0)) ** 2).mean())),
+            "pairs": int(ok.sum()), "missing": missing}
+
+
+def growth_error(model: pd.Series, ref: pd.Series) -> float:
+    """Model minus reference compound growth rate between the first and last year (index = year)."""
+    def rate(s: pd.Series) -> float:
+        s = s.sort_index()
+        span = s.index[-1] - s.index[0]
+        if len(s) < 2 or span == 0:
+            return np.nan
+        return (np.log(max(s.iloc[-1], BENCH_EPS)) - np.log(max(s.iloc[0], BENCH_EPS))) / span
+    return rate(model) - rate(ref)

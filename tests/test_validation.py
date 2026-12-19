@@ -101,3 +101,14 @@ def test_profile_z_flags_planted_spike():
     s.iloc[1000] += 5
     out = detectors.profile_z(s, k=4)
     assert out["flag"].iloc[1000] and out["flag"].sum() < 10
+
+
+def test_benchmark_metrics_match_definitions():
+    from esm.validation import metrics
+    ref = pd.Series({"wind": 100.0, "gas": 50.0, "coal": 10.0})
+    mod = pd.Series({"wind": 110.0, "gas": 50.0, "nuclear": 5.0})
+    b = metrics.benchmark_metrics(mod, ref)
+    assert b["pairs"] == 2 and b["missing"] == 2
+    assert abs(b["sMPE"] - (10 / 105) / 2) < 1e-6 and abs(b["sMAPE"] - b["sMPE"]) < 1e-12
+    g = metrics.growth_error(pd.Series({2030: 10.0, 2040: 20.0}), pd.Series({2030: 10.0, 2040: 10.0}))
+    assert abs(g - np.log(2) / 10) < 1e-9

@@ -1,7 +1,7 @@
 # Shared setup for esm-gb jobs. Source it from a PBS job script, then call esm_init:
 #
 #   source "$PBS_O_WORKDIR/workflows/common.sh"
-#   esm_init pypsa-gb                 # run dir, logging, licence, model setup
+#   esm_init pypsa-gb                 # run dir, logging, job lock, licence, model setup
 #   cd "$MODEL_WORKDIR"
 #   snakemake --config scenario=X --cores "$ESM_NCPUS"
 #   esm_collect_outputs X [NAME]      # copy X's model-native outputs to outputs/<NAME, default X>/
@@ -51,11 +51,47 @@ esm_init() {
     _esm_gurobi_licence
 
     MODEL_DIR="$ESM_ROOT/models/$model"
+    _esm_lock "$model"
     # shellcheck disable=SC1091
     source "$MODEL_DIR/model.sh"
     _esm_write_run_json running
     export PATH="$HOME/.local/bin:$PATH"   # where the uv installer puts uv
     model_setup
+}
+
+# One job at a time per model working copy: jobs share build/<model> (git checkout, resources/), so a
+# second job would reset the code or move networks under a running one. A directory lock (atomic on
+# GPFS and NFS, unlike flock) holds the owner's job id; a lock whose job is no longer known to qstat is
+# stale and taken over. ESM_LOCK_WAIT=<seconds> waits for the lock instead of failing at once.
+_esm_lock() {
+    local model="$1" waited=0 owner
+    ESM_LOCK="$ESM_ROOT/build/.lock-$model"
+    mkdir -p "$ESM_ROOT/build"
+    while ! mkdir "$ESM_LOCK" 2>/dev/null; do
+        owner="$(cat "$ESM_LOCK/owner" 2>/dev/null || true)"
+        local owner_job="${owner%% *}"
+        if [[ -n "$owner_job" && "$owner_job" != local ]] && command -v qstat >/dev/null \
+            && ! qstat "$owner_job" >/dev/null 2>&1; then
+            echo "!! taking over a stale lock from job $owner_job (no longer queued or running)" >&2
+            rm -rf "$ESM_LOCK"
+            continue
+        fi
+        if ((waited >= ${ESM_LOCK_WAIT:-0})); then
+            echo "!! build/$model is in use by another job: ${owner:-unknown owner}" >&2
+            echo "   Jobs share that working copy, so they must run one after another:" >&2
+            echo "   qsub -W depend=afterany:<that job id> ..., or submit with -v ESM_LOCK_WAIT=<seconds>." >&2
+            ESM_LOCK=""
+            exit 1
+        fi
+        sleep 60; waited=$((waited + 60))
+    done
+    echo "${PBS_JOBID:-local} $ESM_RUN_ID $(hostname) $$" > "$ESM_LOCK/owner"
+}
+
+_esm_unlock() {
+    if [[ -n "${ESM_LOCK:-}" && -d "$ESM_LOCK" ]] && grep -q " $ESM_RUN_ID " "$ESM_LOCK/owner" 2>/dev/null; then
+        rm -rf "$ESM_LOCK"
+    fi
 }
 
 # Gurobi Web License Service: a per-job licence file from .env, outside the repo and the run dir.
@@ -154,6 +190,7 @@ _esm_finish() {
     fi
     printf '%s\t%s\t%s\t%s\t%s\n' "$ESM_RUN_ID" "$status" "$code" "$ESM_MODEL" "${ESM_COLLECTED[*]:-}" \
         >> "$ESM_RUNS_DIR/index.tsv"
+    _esm_unlock
     echo ">> Run $ESM_RUN_ID finished: $status (exit $code)"
     exit "$code"
 }
