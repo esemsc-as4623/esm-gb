@@ -23,7 +23,7 @@ MODEL_LOG_DIRS=(
 MODEL_OUTPUTS="$MODEL_DIR/outputs.txt"
 
 # Our scenarios (overlay/config/studies/esm-gb.yaml), loaded by upstream's studies mechanism.
-export PYPSA_GB_STUDIES=esm-gb
+export PYPSA_GB_STUDIES="${PYPSA_GB_STUDIES:-esm-gb}"   # a job may add upstream studies (cp30.pbs)
 
 model_setup() {
     # Jobs install offline, from the uv cache filled by running setup.sh on a login node:

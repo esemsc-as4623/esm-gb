@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 17:31:50 +0000
+Subject: [PATCH] Snakefile: validation.stage1 is solve-time for network_from
+
+The CP30 stage1 family sets validation.stage1.energy_basis (reporting only), so its
+months could not share CP30_FFR_2030's network and every CP30 Stage 1 run failed at
+parse time. Treat the key as solve-time, as WHOLESALE_FROM_ALLOWED_DIFFERENCES does.
+---
+ Snakefile | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/Snakefile b/Snakefile
+index d72c45b..e4d7200 100644
+--- a/Snakefile
++++ b/Snakefile
+@@ -137,6 +137,10 @@ NETWORK_FROM_SOLVE_TIME_KEYS = {
+     # Where a scenario takes its Stage 1 result from is a solve-time choice; the
+     # build chain never reads it (item BM1).
+     "wholesale_from",
++    # How the Stage 1 check judges a family (energy_basis) is reporting only, as in
++    # WHOLESALE_FROM_ALLOWED_DIFFERENCES. Without it the CP30 stage1 family, which sets
++    # validation.stage1.energy_basis, cannot share CP30_FFR_2030's network.
++    "validation.stage1",
+ }
+ 
+ 

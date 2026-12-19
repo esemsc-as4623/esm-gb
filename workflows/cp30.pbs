@@ -1,0 +1,39 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_cp30
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=48:00:00
+#PBS -j oe
+
+# Tier B, step 1 (validation/PLAN.md Phase 5): reproduce NESO Clean Power 2030 (Further Flex and
+# Renewables) with upstream's own study, Stage 1 (wholesale, copperplate), twelve months of 2030,
+# then upstream's Stage 1 check against CP30 ES1 energy and the CP.32 price duration curve, with
+# upstream's tolerances (config/defaults/source/CP30.yaml validation.stage1).
+#
+# Builds the full-year ETYS network for 2030 once (hours), then twelve monthly copperplate solves.
+# The balancing stage (CP.18 volumes, the GBP 3,570m constraint cost) is a later job: twelve
+# full-network solves per network case.
+#
+# Submit from the repo root:   qsub workflows/cp30.pbs
+# After a running job on the same model:   qsub -W depend=afterany:<job id> workflows/cp30.pbs
+
+export PYPSA_GB_STUDIES=esm-gb,cp30_2030
+source "$PBS_O_WORKDIR/workflows/common.sh"
+esm_init pypsa-gb
+cd "$MODEL_WORKDIR"
+
+snakemake -s Snakefile_cutouts --cores 1
+
+MONTHS=(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec)
+scenarios=$(printf 'CP30_FFR_2030_%s_stage1,' "${MONTHS[@]}"); scenarios=${scenarios%,}
+check=resources/analysis/CP30_FFR_2030_stage1_cp30_stage1_validation
+
+# A FAIL row fails the check rule after writing its outputs (and a *_failed_run.csv copy): keep going
+# so the results are collected either way.
+snakemake --config scenario="$scenarios" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS" \
+	--keep-going -- "$check.csv" || echo "!! CP30 Stage 1 check reported FAIL rows or a rule failed; see below"
+
+for m in "${MONTHS[@]}"; do esm_collect_outputs "CP30_FFR_2030_${m}_stage1"; done
+mkdir -p "$ESM_RUN_DIR/benchmark/cp30_stage1"
+cp -p "$check".csv "$check".json "${check}"*failed_run.csv "$ESM_RUN_DIR/benchmark/cp30_stage1/" 2>/dev/null || true
+ls -l "$ESM_RUN_DIR/benchmark/cp30_stage1/"

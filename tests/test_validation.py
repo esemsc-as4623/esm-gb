@@ -112,3 +112,23 @@ def test_benchmark_metrics_match_definitions():
     assert abs(b["sMPE"] - (10 / 105) / 2) < 1e-6 and abs(b["sMAPE"] - b["sMPE"]) < 1e-12
     g = metrics.growth_error(pd.Series({2030: 10.0, 2040: 20.0}), pd.Series({2030: 10.0, 2040: 10.0}))
     assert abs(g - np.log(2) / 10) < 1e-9
+
+
+def test_risk_stress_events_adequacy_regret():
+    from esm.validation import risk
+    idx = pd.date_range("2030-01-01", periods=48, freq="h", tz="UTC")
+    margin = pd.Series(5000.0, index=idx)
+    margin.iloc[10:14] = 500.0          # 4 h below a 1,000 MW margin threshold
+    margin.iloc[30:31] = 900.0          # 1 h
+    ev = risk.stress_events(margin, 1000.0)
+    assert list(ev["hours"]) == [4.0, 1.0] and ev["depth"].iloc[0] == 2000.0
+    s = risk.event_summary(ev, years=1.0)
+    assert s["events_per_year"] == 2 and s["max_hours"] == 4.0
+    u = pd.Series(0.0, index=idx); u.iloc[[5, 6, 20]] = 100.0
+    a = risk.adequacy(u, years=1.0)
+    assert a["LOLE_h_per_year"] == 3 and a["EENS_MWh_per_year"] == 300 and a["LOL_events_per_year"] == 2
+    c = risk.var_cvar(np.arange(1, 21), alpha=0.9)
+    assert c["CVaR_0.9"] >= c["VaR_0.9"] and c["worst"] == 20
+    cost = pd.DataFrame({"cheap": [10, 10, 30], "robust": [12, 12, 13]}, index=["y1", "y2", "y3"])
+    r = risk.regret(cost)
+    assert r.index[0] == "robust" and r.loc["cheap", "max_regret"] == 17

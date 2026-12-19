@@ -126,3 +126,34 @@ sources:
     access: licence         # academic licence application needed
     status: planned
     metrics: [demand]
+
+  # -- planning-study references (Tier B benchmark, validation/PLAN.md §2c) ----------------------------
+
+  - id: entsoe_tyndp2024
+    name: ENTSO-E TYNDP 2024 scenarios - Market Model outputs (Plexos, NT 2030/2040, CY2009) and inputs
+      (PEMMDB, PECD, reference grid, nodes, demand profiles, hydro inflows)
+    provider: ENTSO-E / ENTSOG
+    url: https://2024.entsos-tyndp-scenarios.eu/download/
+    variables: [capacity by technology, hourly generation, prices, cross-border exchanges, demand] per node (GB = UK00)
+    resolution: hourly, per bidding-zone node
+    coverage: 2030, 2040 (outputs); 2030, 2040, 2050 (inputs)
+    access: open
+    status: acquired        # data/external/tyndp2024/ (SOURCE.yaml, SHA256SUMS), downloaded 2026-12-19
+    metrics: [planning_benchmark]
+    notes: Routine third reference for Tier B (with CP30 and FES). Reference is a model, not observation.
+
+  - id: neso_cp30
+    name: NESO Clean Power 2030 Data Workbook V003 (ES1 energy, ED1 demand, CP.08/CP.18 balancing, CP.32 prices)
+    provider: NESO
+    access: open
+    status: acquired        # data/external/tyndp2024/; upstream fetches the same V003 (data/neso_documents.yaml)
+    metrics: [planning_benchmark]
+
+  - id: open_tyndp_benchmark
+    name: open-TYNDP benchmark outputs (per country and node, PyPSA-Eur on TYNDP 2024 inputs)
+    provider: Open Energy Transition
+    url: https://doi.org/10.5281/zenodo.18608105
+    access: open
+    status: planned
+    metrics: [planning_benchmark]
+    notes: A second model (PyPSA-Eur) on the same TYNDP inputs, for the GB node comparison.

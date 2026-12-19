@@ -13,6 +13,7 @@ dependencies = [
     "netcdf4",
     "statsmodels>=0.14",
     "holidays",
+    "openpyxl",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +24,7 @@ esm-fetch-elexon = "esm.observed.elexon:main"
 esm-score = "esm.validation.score:main"
 esm-periods = "esm.periods.pipeline:main"
 esm-compare = "esm.validation.compare:main"
+esm-tyndp = "esm.references.tyndp:main"
 
 [dependency-groups]
 dev = ["pytest"]
