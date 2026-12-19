@@ -35,6 +35,23 @@ if ! git cat-file -e "${UPSTREAM_REF}^{commit}" 2>/dev/null; then
     git fetch --tags origin
 fi
 
+# Tracked files that upstream's workflow itself rewrites while it runs (caches). They are data, not
+# code edits: kept across the reset below instead of blocking it. Add a path here only if a rule
+# writes it; anything else that changes is still an unsaved edit.
+RUNTIME_CACHES=(
+    data/generators/postcode_cache.csv   # postcode geocoder (scripts/utilities/postcode_geocoder.py)
+)
+CACHE_KEEP="$ROOT_DIR/build/.runtime-caches-pypsa-gb"
+rm -rf "$CACHE_KEEP"
+for f in "${RUNTIME_CACHES[@]}"; do
+    if [[ -n "$(git status --porcelain --untracked-files=no -- "$f")" ]]; then
+        mkdir -p "$CACHE_KEEP/$(dirname "$f")"
+        cp -p "$f" "$CACHE_KEEP/$f"
+        git checkout --quiet -- "$f"
+        echo ">> Keeping the run-time cache $f across the reset"
+    fi
+done
+
 if [[ "${FORCE:-0}" != 1 ]]; then
     if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
         echo "!! build/PyPSA-GB has uncommitted edits to upstream files:" >&2
@@ -72,6 +89,12 @@ if ((${#PATCHES[@]})); then
         am --quiet --3way "${PATCHES[@]}"
 fi
 git log --oneline --no-decorate "$UPSTREAM_REF"..HEAD | sed 's/^/   /'
+
+# Put the kept caches back (they show as modified again, which the next setup handles the same way).
+if [[ -d "$CACHE_KEEP" ]]; then
+    (cd "$CACHE_KEEP" && find . -type f -print0) | while IFS= read -r -d '' f; do cp -p "$CACHE_KEEP/$f" "$f"; done
+    rm -rf "$CACHE_KEEP"
+fi
 
 # Overlay: files upstream must find in its own tree but that are wholly ours
 # (e.g. our scenario study). They are linked, never copied, so editing them here
