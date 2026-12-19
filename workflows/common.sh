@@ -23,7 +23,14 @@
 
 ESM_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ESM_RUNS_DIR="${ESM_RUNS_DIR:-$ESM_ROOT/runs}"
-ESM_NCPUS="${NCPUS:-${PBS_NCPUS:-4}}"
+# CPUs: what the job asked PBS for (Resource_List.ncpus), else $NCPUS, else 4. $NCPUS alone is not
+# reliable: on some PBS setups it follows ompthreads and is 1 whatever ncpus was requested.
+_esm_pbs_ncpus() {
+    [[ -n "${PBS_JOBID:-}" ]] && command -v qstat >/dev/null || return 0
+    qstat -f "$PBS_JOBID" 2>/dev/null | awk -F' = ' '/Resource_List.ncpus/ {print $2; exit}'
+}
+ESM_NCPUS="$(_esm_pbs_ncpus)"
+ESM_NCPUS="${ESM_NCPUS:-${NCPUS:-${PBS_NCPUS:-4}}}"
 ESM_COLLECTED=()
 
 esm_init() {

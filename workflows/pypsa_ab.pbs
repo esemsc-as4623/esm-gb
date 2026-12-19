@@ -56,6 +56,7 @@ if [[ ! -f resources/atlite/cutouts/uk-2020.nc ]]; then
 fi
 
 scenarios=(${AB_SCENARIOS:-Runtime_2020_zonal_1w})
+ab_failed=()
 declare -A solved                     # "<scenario>|<label>" -> collected solved network
 
 run_with() {
@@ -69,7 +70,11 @@ run_with() {
 	pypsa_gb_check_resources
 	for s in "${scenarios[@]}"; do
 		label="${s}__pypsa${version}"
-		snakemake --config scenario="$s" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS"
+		# A failure under one version is a result of the A/B check, not a reason to skip the other.
+		if ! snakemake --config scenario="$s" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS"; then
+			echo "!! $s failed under PyPSA $version; the error is in logs/ (collected below)"
+			ab_failed+=("$s|$version")
+		fi
 		esm_collect_outputs "$s" "$label"
 		solved["$s|$version"]="$ESM_RUN_DIR/outputs/$label/resources/network/${s}_solved.nc"
 	done
@@ -89,3 +94,8 @@ for s in "${scenarios[@]}"; do
 		--out "$ESM_RUN_DIR/ab/$s") \
 		|| echo "!! esm-compare did not run for $s; run it on outputs/${s}__pypsa*/ later" >&2
 done
+
+if ((${#ab_failed[@]})); then
+	echo "!! failed builds or solves (scenario|PyPSA version): ${ab_failed[*]}"
+	exit 1
+fi
