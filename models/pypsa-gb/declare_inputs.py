@@ -97,6 +97,11 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=1))
     print(f"   {len(doc['declarations'])} observed-input declarations -> {out}")
+    # The exact merged configuration of the run, for publishing (esm-release) and for re-running.
+    resolved = out.parent / "config_resolved.yaml"
+    resolved.write_text(f"# {scenario}: merged by upstream's config_loader.get_scenario\n"
+                        + yaml.safe_dump(json.loads(json.dumps(cfg, default=str)), sort_keys=False))
+    print(f"   resolved configuration -> {resolved}")
 
 
 if __name__ == "__main__":

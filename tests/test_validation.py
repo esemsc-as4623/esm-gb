@@ -132,3 +132,23 @@ def test_risk_stress_events_adequacy_regret():
     cost = pd.DataFrame({"cheap": [10, 10, 30], "robust": [12, 12, 13]}, index=["y1", "y2", "y3"])
     r = risk.regret(cost)
     assert r.index[0] == "robust" and r.loc["cheap", "max_regret"] == 17
+
+
+def test_release_bundle(tmp_path):
+    import json
+    from esm import release
+    run = tmp_path / "runs" / "R1"
+    (run / "outputs" / "S1" / "resources" / "results").mkdir(parents=True)
+    (run / "outputs" / "S1" / "resources" / "results" / "S1_generation.csv").write_text("a,b\n")
+    (run / "outputs" / "S1" / "config_resolved.yaml").write_text("x: 1\n")
+    meta = {"run_id": "R1", "status": "success", "esm_gb": {"commit": "abc", "uncommitted_changes": 0},
+            "model": {"name": "pypsa-gb"}}
+    (run / "run.json").write_text(json.dumps(meta))
+    release.main([str(run), "--name", "v0", "--title", "T", "--out", str(tmp_path / "rel")])
+    rel = tmp_path / "rel" / "v0"
+    assert (rel / "config" / "S1.yaml").exists() and (rel / "csvs" / "S1" / "S1_generation.csv").exists()
+    assert "csvs/S1/S1_generation.csv" in (rel / "SHA256SUMS").read_text()
+    meta["status"] = "failed"
+    (run / "run.json").write_text(json.dumps(meta))
+    with pytest.raises(SystemExit):
+        release.main([str(run), "--name", "v1", "--title", "T", "--out", str(tmp_path / "rel")])

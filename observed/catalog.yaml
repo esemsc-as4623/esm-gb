@@ -154,6 +154,8 @@ sources:
     provider: Open Energy Transition
     url: https://doi.org/10.5281/zenodo.18608105
     access: open
-    status: planned
+    status: acquired        # data/external/tyndp2024/{csvs,graphs,benchmarks,maps,logs}, copied 2026-12-19
     metrics: [planning_benchmark]
-    notes: A second model (PyPSA-Eur) on the same TYNDP inputs, for the GB node comparison.
+    notes: Release v0.10 for the TYNDP 2026 cycle (NT 2030/2035/2040/2050, weather year 2009), NOT
+      TYNDP 2024. GB is node GB00 (TYNDP 2024 calls it UK00). benchmarks/tyndp-2026/resources/ holds the
+      TYNDP 2026 dashboard reference values and open-TYNDP's values per node in one tidy format.
