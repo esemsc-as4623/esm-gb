@@ -1,0 +1,52 @@
+# What is scored: each comparison sums model series and observed series (tidy keys "quantity/carrier",
+# see src/esm/validation/tidy.py) and compares them. Leakage is checked on the union of both key lists.
+# model_minus: keys subtracted from the model sum (e.g. storage charging for a net series).
+# observed.source: elexon:FUELHH | elexon:FUELINST | elexon:AGWS | elexon:MID | elexon:DEMAND
+# region: GB (default) or "*" to sum all regions (e.g. every interconnector).
+# Caveats are part of the comparison: they are printed with the score.
+comparisons:
+  - id: nuclear
+    model: [generation/nuclear]
+    observed: {source: elexon:FUELHH, keys: [generation/nuclear]}
+  - id: gas
+    model: [generation/gas_ccgt, generation/gas_ocgt]
+    observed: {source: elexon:FUELHH, keys: [generation/gas_ccgt, generation/gas_ocgt]}
+  - id: gas_ocgt
+    model: [generation/gas_ocgt]
+    observed: {source: elexon:FUELHH, keys: [generation/gas_ocgt]}
+  - id: coal
+    model: [generation/coal]
+    observed: {source: elexon:FUELHH, keys: [generation/coal]}
+  - id: biomass
+    model: [generation/biomass]
+    observed: {source: elexon:FUELHH, keys: [generation/biomass]}
+    caveat: FUELHH covers BM units only (Drax, Lynemouth, MGT); small embedded biomass is in neither series.
+  - id: hydro
+    model: [generation/hydro]
+    observed: {source: elexon:FUELHH, keys: [generation/hydro]}
+    caveat: model includes embedded small hydro, FUELHH NPSHYD is BM units only.
+  - id: pumped_storage_net
+    model: [generation/pumped_storage]
+    model_minus: [consumption/pumped_storage]
+    observed: {source: elexon:FUELHH, keys: [generation/pumped_storage]}
+    caveat: FUELHH PS is net output (pumping < 0); energy ratio of a net series near zero is not meaningful, use r and std ratio.
+  - id: wind_offshore
+    model: [generation/wind_offshore]
+    observed: {source: elexon:AGWS, keys: [generation/wind_offshore]}
+  - id: wind_metered
+    model: [generation/wind_onshore, generation/wind_offshore]
+    observed: {source: elexon:FUELHH, keys: [generation/wind_metered]}
+    caveat: FUELHH WIND is BM-metered wind only; model onshore also holds small REPD sites that are embedded. AGWS on+off (50.2 TWh in 2020) is below FUELHH WIND (54.6), so it excludes embedded wind as well.
+  - id: solar
+    model: [generation/solar]
+    observed: {source: elexon:AGWS, keys: [generation/solar]}
+    caveat: AGWS solar is an NESO estimate (10.97 TWh in 2020 vs ESPENI/NGEM 12.06); no metered GB solar total exists.
+  - id: interconnectors_net
+    region: "*"
+    model: [flow/interconnector]
+    observed: {source: elexon:FUELHH, keys: [flow/interconnector]}
+  - id: price
+    kind: price
+    model: [price/wholesale]
+    observed: {source: elexon:MID, keys: [price/wholesale]}
+    caveat: MID (APX) is a within-day index, not the day-ahead auction price.

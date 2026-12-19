@@ -18,7 +18,7 @@ that another GB model can be run through the same validation.
 
 | Path | What it is |
 |---|---|
-| `UPSTREAM` | The upstream repo URL and the exact commit we run (`8e084af`, 2026-06-30) |
+| `UPSTREAM` | The upstream repo URL and the exact commit we run (tag `v2.3.0`, `4f10159`, 2026-11-23) |
 | `patches/` | Every change we make to upstream files, one patch per change, each with a message saying *why*. **This is the change log.** |
 | `overlay/` | Files that are wholly ours but that upstream must find in its own tree, linked in at the same relative path. Today: our scenarios, `overlay/config/studies/esm-gb.yaml` |
 | `pyproject.toml`, `uv.lock`, `.python-version` | The Python environment (uv), pinned to the versions upstream tested |
@@ -43,6 +43,7 @@ models/pypsa-gb/setup.sh                          # once, on a login node (needs
 
 qsub workflows/baseline.pbs                       # submit from the repo root
 qsub workflows/runtime.pbs                        # solver-scaling sweep
+qsub workflows/pypsa_ab.pbs                       # PyPSA 1.0.7 vs 1.2.4 on the same scenario (see "PyPSA version")
 # qstat -u $USER
 ```
 
@@ -79,8 +80,9 @@ The common results format (from its own repo, to be integrated) will be built fr
 
 Our scenarios live in `models/pypsa-gb/overlay/config/studies/esm-gb.yaml`, not in patches to upstream's
 `scenarios.yaml`. Jobs load them with `PYPSA_GB_STUDIES=esm-gb` (set in `model.sh`). A study may only **add**
-scenarios: to vary an upstream one, give it a new ID there. Upstream v2.3.0 has this mechanism built in, so
-patch 0005 goes away when we move the pin.
+scenarios: to vary an upstream one, give it a new ID there. This is upstream's own studies mechanism
+(`config/studies/README.md`): templates are composed with `inherits:`, every new ID writes `targets` and `method`,
+and keys are nested by domain (`network.clustering`, `thermal.availability_factors`, ...).
 
 | Scenario | What |
 |---|---|
@@ -100,8 +102,8 @@ The patches are the source of truth; this list is a summary.
 | 0002 | Re-encode two plant names in `nominatim_cache_failures.txt` as UTF-8 | `UnicodeDecodeError` on Linux | Fixed upstream in f97dd70; drop when moving past it |
 | 0003 | Add 2020 to `cutouts_config.yaml` | Every baseline scenario uses 2020 weather | Local setting |
 | 0004 | `--config solver_threads=N` overrides solver threads | Thread sweep in `workflows/runtime.pbs` | Not upstream |
-| 0005 | `config_loader.py` loads `config/studies/<name>.yaml` named by `PYPSA_GB_STUDIES` | Our scenarios in our repo, not patches | Built into v2.3.0; drop when moving to it |
-| 0006 | Solver log to `logs/solve_network_<scenario>.solver.log` | Keep raw solver logs per scenario | Not upstream |
+| 0005 | Solver log to `logs/solve_network_<scenario>.solver.log` | Keep raw solver logs per scenario | Not upstream |
+| 0006 | Thermal efficiencies per carrier on the historical path (`marginal_costs.thermal_efficiency`, optional per-unit file) | Every historical thermal unit kept the 0.5 placeholder: all gas units had one cost and OCGT ran like CCGT | Not upstream (v2.3.0 fixed the carbon factors, not this) |
 
 Upstream issues we work around rather than patch:
 - `Historical_20{19,20}_clustered` nest their clustering keys under `config:`, where `rules/network_clustering.smk` does not read them, so they fail. Still so in v2.3.0. Our clustered scenarios set the keys at the top level. Worth reporting upstream.
@@ -132,7 +134,45 @@ To change an existing patch, rewrite that commit in `build/PyPSA-GB` (`git commi
 3. Run `models/pypsa-gb/setup.sh`. If a patch no longer applies, `git am` stops on it: fix the conflict in `build/PyPSA-GB`, `git add` the files, `git am --continue`, then run `export-patches.sh`. Drop patches upstream has made unnecessary (`git am --skip`).
 4. Check `overlay/config/studies/esm-gb.yaml` against the new scenario schema.
 
-Planned: v2.3.0 (checked 2026-12-16 with `git apply --check`). 0001 and 0002 apply cleanly (f97dd70 is not in v2.3.0, so 0002 is still needed). 0005 is built in: drop it. 0003, 0004 and 0006 do not apply cleanly (restructured `cutouts_config.yaml`, `solve.smk`, `solve_network.py`) and need reworking. The study file needs rewriting: v2.3.0 moved settings under `network:` and requires `targets`/`method`.
+Moved to v2.3.0 on 2026-12-18 (from `8e084af`). What changed for us:
+- Patches: 0001, 0002 applied as they were (f97dd70 is still not in v2.3.0, so 0002 stays). The old 0005 (study files) is
+  built in and was dropped. The cutout year, threads and solver-log patches were rewritten for the restructured files.
+  The cost-formula patch shrank to thermal efficiencies only: v2.3.0 fixed the carbon factors itself
+  (gas 183 kg/MWh_th gross CV, oil 267, waste 180). 2020 formula MC now: CCGT 40.5, OCGT 56.8, coal 57.4 GBP/MWh.
+- Environment: linopy 0.9.1, gurobipy 13.0.3, snakemake held <9.14 (upstream's reasons are in
+  `models/pypsa-gb/pyproject.toml`). gurobipy 13 needs a WLS licence valid for Gurobi 13. PyPSA: see below.
+- Defaults: solver threads default to 2 (was 4); the job scripts pass `solver_threads`. Interconnector flows stay fixed
+  to observed on historical years (`interconnectors.historical_flow_mode: fixed`).
+- The study file was rewritten (`inherits`, `targets`/`method`, `network.clustering: gsp_spatial`), and the
+  leakage rules (`observed_inputs.yaml`) moved to the new key paths. `declare_inputs.py` now fails on a config path
+  that does not exist, so a later rename cannot switch a rule off silently.
+- Checked on 2026-12-18: every esm-gb scenario resolves with upstream's loader, and `snakemake -n` builds the DAG for
+  zonal, clustered and ETYS scenarios. Not yet run on the HPC.
+
+## PyPSA version
+
+We run **PyPSA 1.2.4**, not upstream's 1.0.7 (`<1.1`), because the translator project imports our solved networks
+and handoffs with 1.2.4 (and the 2026-12 HPC runs, from the old unpinned conda environment, already used it).
+Reviewed on 2026-12-18:
+- The environment resolves with only pypsa changing.
+- Upstream's 35 optimisation test files: all pass on 1.0.7; on 1.2.4, 4 tests in
+  `tests/unit/test_wholesale_commitment.py` fail (the market's unit-commitment path: infeasible windows, status frame
+  read as zero). Likely PyPSA 1.1.0 applying start-up/shut-down ramp limits at the first snapshot, and the empty
+  `generators_t.status` frame set before the solve. **Patch this before any market or unit-commitment scenario**
+  (Validation_*, the MILP rung). Upstream also measured market LPs building 2-3x slower on 1.2.
+- Release notes 1.0.7-1.2.4: result-changing fixes (load sign, static `p_set`, storage `p_set` as net) touch
+  features PyPSA-GB uses only in future-year demand and the market, not our historical LP dispatch.
+- PyPSA 1.2 reads environment variables starting `PYPSA_` as options, so every import warns
+  `Unknown option 'gb_studies' from env var 'PYPSA_GB_STUDIES'`. Harmless; the name is upstream's.
+
+Networks pass between rules as pickles, which only load under the PyPSA version that wrote them. `model.sh`
+(`pypsa_gb_check_resources`) records the version in `build/PyPSA-GB/resources/.pypsa_version` and, when it changes,
+moves `resources/network` and `resources/market` to `resources/stale/pypsa-<old>_<time>/` so they are rebuilt.
+Delete stale folders by hand.
+
+`workflows/pypsa_ab.pbs` builds and solves the same scenario under both versions (reference environment from the
+lock at esm-gb `3c45549`, in `build/pypsa-ref/`) and compares them with `esm-compare`. Prepare it once on a login node:
+`PREPARE_ONLY=1 bash workflows/pypsa_ab.pbs`.
 
 ## Adding another model
 

@@ -1,0 +1,144 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esm-gb <esm-gb@invalid>
+Date: Fri, 18 Dec 2026 16:52:36 +0000
+Subject: [PATCH] Marginal costs: real thermal efficiencies on the historical
+ path
+
+No input file gives historical plant efficiencies, so every thermal unit kept the
+0.5 placeholder from integrate_thermal_generators.py: all CCGTs and OCGTs had the
+same formula cost, the GB price sat at that value in most hours, and OCGT ran as
+much as CCGT pro rata. Set efficiencies per carrier (CCGT 0.49, OCGT 0.35, coal
+0.36, ... as already used by _compute_carrier_factors), configurable in
+marginal_costs.thermal_efficiency: carrier_defaults, and unit_file for per-unit
+values produced outside the model (e.g. fitted from ELEXON on training periods).
+Future-cost cases keep their own future_costs.efficiency_defaults.
+
+2020 formula MC after this change (v2.3.0 gross-CV carbon factors): CCGT 40.5,
+OCGT 56.8, coal 57.4, oil 121.6, biomass 100.0, waste 101.0 GBP/MWh.
+
+Note: data/market/historical_carrier_correction_factors.csv was derived with the
+old placeholder efficiency; regenerate it before enabling carrier_correction_factors.
+---
+ config/defaults/base/marginal_costs.yaml   | 32 ++++++++++++
+ scripts/generators/apply_marginal_costs.py | 58 ++++++++++++++++++++++
+ 2 files changed, 90 insertions(+)
+
+diff --git a/config/defaults/base/marginal_costs.yaml b/config/defaults/base/marginal_costs.yaml
+index 7ae02c1..4fc857b 100644
+--- a/config/defaults/base/marginal_costs.yaml
++++ b/config/defaults/base/marginal_costs.yaml
+@@ -16,6 +16,38 @@ fuel_prices:
+ # Fallback carbon price (GBP/tCO2).
+ carbon_price: 85.0
+ 
++# Electrical efficiencies (gross CV, share 0-1) of thermal generators on the historical path, used by the formula
++# MC = (fuel + carbon x kgCO2/MWh_th / 1000) / efficiency. No input file gives historical plant efficiencies; without
++# these every unit keeps the 0.5 placeholder. A future-cost case uses future_costs.efficiency_defaults instead.
++# Code default: apply_marginal_costs.DEFAULT_THERMAL_EFFICIENCY.
++thermal_efficiency:
++  enabled: true
++  carrier_defaults:
++    CCGT: 0.49
++    OCGT: 0.35
++    coal: 0.36
++    Coal: 0.36
++    Conventional Steam: 0.36
++    Conventional steam: 0.36
++    oil: 0.30
++    Oil: 0.30
++    biomass: 0.35
++    Biomass: 0.35
++    Bioenergy: 0.35
++    Biomass (dedicated): 0.35
++    Biomass (co-firing): 0.36
++    CHP: 0.35
++    micro_CHP: 0.25
++    gas_engine: 0.38
++    waste: 0.25
++    Waste: 0.25
++    waste_to_energy: 0.25
++    landfill_gas: 0.35
++    sewage_gas: 0.35
++    biogas: 0.35
++    advanced_biofuel: 0.35
++  unit_file: null                     # CSV generator,efficiency: per-unit values made outside the model
++
+ # Use built-in historical lookup tables for modelled_year <= 2024
+ use_historical_data: true
+ 
+diff --git a/scripts/generators/apply_marginal_costs.py b/scripts/generators/apply_marginal_costs.py
+index f28b81a..f14de39 100644
+--- a/scripts/generators/apply_marginal_costs.py
++++ b/scripts/generators/apply_marginal_costs.py
+@@ -369,6 +369,62 @@ def resolve_thermal_efficiency(gen_name: str, generator: pd.Series,
+     return 1.0
+ 
+ 
++# Electrical efficiencies (gross CV) by carrier for the historical path. No input file gives
++# historical plant efficiencies, so every thermal unit kept the 0.5 placeholder of
++# integrate_thermal_generators.py: all CCGTs and OCGTs had the same formula cost and OCGT ran
++# as much as CCGT pro rata. Values as _compute_carrier_factors' CARRIER_EFF. Must match
++# marginal_costs.thermal_efficiency.carrier_defaults in config/defaults/base/marginal_costs.yaml.
++DEFAULT_THERMAL_EFFICIENCY = {
++    'CCGT': 0.49, 'OCGT': 0.35, 'coal': 0.36, 'Coal': 0.36,
++    'Conventional Steam': 0.36, 'Conventional steam': 0.36,
++    'oil': 0.30, 'Oil': 0.30, 'biomass': 0.35, 'Biomass': 0.35, 'Bioenergy': 0.35,
++    'Biomass (dedicated)': 0.35, 'Biomass (co-firing)': 0.36,
++    'CHP': 0.35, 'micro_CHP': 0.25, 'gas_engine': 0.38,
++    'waste': 0.25, 'Waste': 0.25, 'waste_to_energy': 0.25,
++    'landfill_gas': 0.35, 'sewage_gas': 0.35, 'biogas': 0.35, 'advanced_biofuel': 0.35,
++}
++
++
++def apply_thermal_efficiencies(network, scenario_config=None) -> None:
++    """Set the efficiency of thermal generators on the historical path.
++
++    Carrier values from ``marginal_costs.thermal_efficiency.carrier_defaults``, then per-unit
++    values from its ``unit_file`` (CSV ``generator,efficiency``, e.g. fitted outside the model
++    on training periods). A future-cost case has its own ``efficiency_defaults`` and is left alone.
++
++    Args:
++        network: PyPSA network whose generators are updated in place.
++        scenario_config: merged scenario configuration.
++    """
++    if get_future_cost_assumptions(scenario_config):
++        return
++    eff_cfg = ((scenario_config or {}).get('marginal_costs', {}) or {}).get('thermal_efficiency', {}) or {}
++    if not eff_cfg.get('enabled', True):
++        return
++    defaults = {**DEFAULT_THERMAL_EFFICIENCY, **(eff_cfg.get('carrier_defaults') or {})}
++    gens = network.generators
++    thermal = gens.index[gens.carrier.isin(THERMAL_CARRIERS)]
++    by_carrier = gens.loc[thermal, 'carrier'].map(defaults).dropna().astype(float)
++    if ((by_carrier <= 0) | (by_carrier > 1)).any():
++        raise ValueError("thermal_efficiency.carrier_defaults must be in (0, 1]")
++    network.generators.loc[by_carrier.index, 'efficiency'] = by_carrier
++    n_unit = 0
++    unit_file = eff_cfg.get('unit_file')
++    if unit_file:
++        units = pd.read_csv(unit_file)
++        if not {'generator', 'efficiency'} <= set(units.columns):
++            raise ValueError(f"{unit_file}: needs columns 'generator' and 'efficiency'")
++        units = units.set_index('generator')['efficiency'].astype(float)
++        bad = units[(units <= 0) | (units > 1)]
++        if len(bad):
++            raise ValueError(f"{unit_file}: efficiencies outside (0, 1]: {bad.to_dict()}")
++        units = units[units.index.isin(thermal)]
++        network.generators.loc[units.index, 'efficiency'] = units
++        n_unit = len(units)
++    logger.info(f"Thermal efficiencies: {len(by_carrier)} generators from carrier defaults, "
++                f"{n_unit} from unit file {unit_file or '(none)'}")
++
++
+ # ══════════════════════════════════════════════════════════════════════════════
+ # PRICE LOADING
+ # ══════════════════════════════════════════════════════════════════════════════
+@@ -863,6 +919,8 @@ def apply_marginal_costs_to_network(network, fuel_prices, carbon_price,
+         logger.info(f"Gas carbon on the net-CV factor: {emission_factors['CCGT']:.1f} kgCO2/MWh_th "
+                     f"(CCS Gas {emission_factors['CCS Gas']:.2f})")
+ 
++    apply_thermal_efficiencies(network, scenario_config)
++
+     # Nuclear MC
+     nuclear_mc = mc_config.get('nuclear_mc', 10.0)
+ 

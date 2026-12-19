@@ -17,11 +17,11 @@ study and to diagnose numerical trouble on the HPC.
  1 file changed, 7 insertions(+)
 
 diff --git a/scripts/solve/solve_network.py b/scripts/solve/solve_network.py
-index 8a657c7..0bfdf66 100644
+index 98d399f..c81979d 100644
 --- a/scripts/solve/solve_network.py
 +++ b/scripts/solve/solve_network.py
-@@ -1979,12 +1979,19 @@ if __name__ == "__main__":
-             network, scenario_config, logger
+@@ -2419,12 +2419,19 @@ if __name__ == "__main__":
+             network, logger
          )
  
 +        # The solver's own log (presolve, barrier iterations, ...) beside the rule log:
@@ -34,7 +34,7 @@ index 8a657c7..0bfdf66 100644
              solver_name=solver_name,
              solver_options=solver_options,
              extra_functionality=combine_extra_functionalities(
-                 hydro_callback, neso_boundary_callback
+                 hydro_callback, neso_boundary_callback, ic_capacity_callback
              ),
 +            log_fn=solver_log,
          )

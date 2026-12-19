@@ -1,0 +1,44 @@
+# PyPSA-GB carriers -> canonical carriers of src/esm/validation/tidy.py (CARRIERS).
+# Read by src/esm/adapters/pypsa_nc.py. Every generator carrier in a network must be listed:
+# the adapter refuses unknown carriers rather than silently dropping them. null = not reported.
+snapshot_timezone: UTC          # snapshots are tz-naive UTC (scripts/demand/load.py)
+gb_bus_prefix: null             # all buses with prices are reported; external buses filtered below
+generators:
+  CCGT: gas_ccgt
+  OCGT: gas_ocgt
+  coal: coal
+  oil: oil
+  nuclear: nuclear
+  biomass: biomass
+  advanced_biofuel: advanced_biofuel
+  waste_to_energy: waste
+  landfill_gas: landfill_gas
+  biogas: biogas
+  sewage_gas: sewage_gas
+  large_hydro: hydro
+  small_hydro: hydro
+  wind_onshore: wind_onshore
+  wind_offshore: wind_offshore
+  embedded_wind: wind_embedded
+  solar_pv: solar
+  embedded_solar: solar
+  shoreline_wave: marine
+  tidal_stream: marine
+  load_shedding: load_shedding
+  EU_import: null              # supply at the foreign end of interconnector links; flows are reported instead
+storage_units:
+  Pumped Storage Hydroelectricity: pumped_storage
+  Battery: battery
+# Interconnector links (exact link names) -> ELEXON INT codes, as of the 8e084af network (names built
+# as IC_<name> in v2.3.0 too; the adapter fails on an unmapped carrier, so check after the first v2.3.0 run).
+interconnectors:
+  IC_IFA: INTFR
+  IC_IFA2: INTIFA2
+  IC_ElecLink: INTELEC
+  IC_Britned: INTNED
+  IC_Nemo Link: INTNEM
+  IC_North Sea Link: INTNSL
+  IC_Viking Link: INTVKL
+  IC_East West Interconnector: INTEW
+  IC_Moyle: INTIRL
+  IC_Greenlink: INTGRNL

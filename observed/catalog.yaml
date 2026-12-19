@@ -34,7 +34,10 @@ sources:
     resolution: 30 min; per BM unit
     coverage: 2016 onwards for most datasets  # verify per dataset
     access: open
-    status: in_upstream     # 2020-24 PN, MID and renewable bids cached in data/market/; BOD in data/market/elexon_bod
+    status: acquired        # data/observed/elexon_bmrs/2026-12-17: FUELHH FUELINST AGWS DEMAND MID SYSPRICE,
+                            # 2019-01-01..2025-12-31, raw responses (esm-fetch-elexon); coverage.csv lists gaps.
+                            # Still to fetch: B1610 (per unit), BOALF/BOAV (curtailment), PN.
+                            # Upstream's own copies (data/market/) are model inputs: do not validate against them.
     metrics: [dispatch, curtailment, prices, constraint_costs]
     notes: Curtailment = accepted bids (BOALF) on wind BM units flagged as system/constraint actions.
 

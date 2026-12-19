@@ -1,0 +1,103 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from esm.observed.elexon import chunks
+from esm.periods import detectors
+from esm.periods.pipeline import _runs
+from esm.validation import leakage, metrics, tidy
+from datetime import date
+
+
+def _tidy(values, key="generation/nuclear", freq="30min", region="GB", start="2020-01-01"):
+    q, c = key.split("/")
+    t = pd.date_range(start, periods=len(values), freq=freq, tz="UTC")
+    return tidy.check(pd.DataFrame({"time": t, "quantity": q, "carrier": c, "region": region,
+                                    "value": values, "unit": "MW",
+                                    "resolution": "PT30M" if freq == "30min" else "PT1H", "source": "test"}))
+
+
+def test_chunks_cover_range_without_crossing_months():
+    cs = list(chunks(date(2020, 1, 25), date(2020, 3, 3), 7))
+    assert cs[0] == (date(2020, 1, 25), date(2020, 1, 31))
+    days = sum((b - a).days + 1 for a, b in cs)
+    assert days == (date(2020, 3, 3) - date(2020, 1, 25)).days
+    assert all(a.month == b.month for a, b in cs)
+
+
+def test_series_resamples_by_mean_and_refuses_finer():
+    df = _tidy([1.0, 3.0, 5.0, 7.0])
+    s = tidy.series(df, ["generation/nuclear"], resolution="PT1H")
+    assert list(s) == [2.0, 6.0]
+    with pytest.raises(ValueError):
+        tidy.series(df, ["generation/nuclear"], resolution="PT15M")
+
+
+def test_series_incomplete_period_is_nan_not_filled():
+    df = _tidy([1.0, 3.0, 5.0])                 # last hour has one half-hour only
+    s = tidy.series(df, ["generation/nuclear"], resolution="PT1H")
+    assert s.iloc[0] == 2.0 and np.isnan(s.iloc[1])
+
+
+def test_series_missing_key_raises():
+    with pytest.raises(KeyError):
+        tidy.series(_tidy([1.0, 2.0]), ["generation/nuclear", "generation/coal"])
+
+
+def test_leakage_overlap_and_wildcards():
+    d = [leakage.Declaration("generation/*", pd.Timestamp("2020-01-01", tz="UTC"),
+                             pd.Timestamp("2020-02-01", tz="UTC"), "fitted")]
+    assert leakage.check(["generation/coal"], "2020-01-15", "2020-01-20", d).status == "leaked"
+    assert leakage.check(["generation/coal"], "2020-02-01", "2020-03-01", d).status == "clean"  # end exclusive
+    assert leakage.check(["price/wholesale"], "2020-01-15", "2020-01-20", d).status == "clean"
+
+
+def test_leakage_rejects_bad_how():
+    with pytest.raises(ValueError):
+        leakage.Declaration("x/y", pd.Timestamp("2020", tz="UTC"), pd.Timestamp("2021", tz="UTC"), "peeked")
+
+
+def test_suspicious_flags_near_perfect():
+    assert leakage.suspicious({"r": 0.999, "nrmse": 0.01, "energy_ratio": 1.0})
+    assert not leakage.suspicious({"r": 0.97, "nrmse": 0.2, "energy_ratio": 0.9})
+
+
+def test_metrics_perfect_and_biased():
+    idx = pd.date_range("2020", periods=48, freq="h", tz="UTC")
+    o = pd.Series(np.sin(np.arange(48) / 4) + 2, index=idx)
+    m = metrics.series_metrics(o, o)
+    assert m["rmse"] == 0 and m["r"] == pytest.approx(1) and m["duration_w1"] == 0
+    m2 = metrics.series_metrics(o + 1, o)
+    assert m2["bias"] == pytest.approx(1) and m2["r"] == pytest.approx(1)
+
+
+def test_skill_against_baseline():
+    idx = pd.date_range("2020", periods=24 * 21, freq="h", tz="UTC")
+    o = pd.Series(np.random.default_rng(0).normal(size=len(idx)), index=idx)
+    s = metrics.skill(o, o, metrics.seasonal_naive(o))
+    assert s["skill_mae"] == pytest.approx(1)
+
+
+def test_runs_merges_small_gaps():
+    f = np.array([0, 1, 1, 0, 1, 0, 0, 0, 1], bool)
+    assert _runs(f, 1) == [(1, 5), (8, 9)]
+    assert _runs(f, 0) == [(1, 3), (4, 5), (8, 9)]
+
+
+def test_vmbt_finds_planted_drought():
+    idx = pd.date_range("2020", periods=24 * 60, freq="h", tz="UTC")
+    cf = pd.Series(0.4 + 0.05 * np.sin(np.arange(len(idx)) / 5), index=idx)
+    cf.iloc[24 * 20: 24 * 24] = 0.05
+    out = detectors.vmbt(cf, frac_of_mean=0.5, min_hours=24)
+    flagged = out.index[out["flag"]]
+    assert flagged.min() <= idx[24 * 20] and flagged.max() >= idx[24 * 24 - 1]
+    assert 24 * 4 <= out["flag"].sum() < 24 * 8          # VMBT extends while the window mean stays low
+
+
+def test_profile_z_flags_planted_spike():
+    idx = pd.date_range("2020", periods=24 * 120, freq="h", tz="UTC")
+    rng = np.random.default_rng(1)
+    s = pd.Series(10 + np.sin(2 * np.pi * idx.hour / 24) + rng.normal(0, 0.1, len(idx)), index=idx)
+    s.iloc[1000] += 5
+    out = detectors.profile_z(s, k=4)
+    assert out["flag"].iloc[1000] and out["flag"].sum() < 10

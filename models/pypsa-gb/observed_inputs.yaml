@@ -1,0 +1,96 @@
+# Observed data that PyPSA-GB feeds into a run, as leakage declarations (src/esm/validation/leakage.py).
+# models/pypsa-gb/declare_inputs.py evaluates these rules against a scenario's resolved config and
+# writes observed_inputs.json beside the run's outputs. KEEP THIS COMPLETE: a missing rule means a
+# leaked metric is reported as skill. Config paths are v2.3.0's (config/defaults/base/); code line
+# references were taken at 8e084af and may have moved.
+#
+# when:    all must hold. "historical" = modelled_year <= 2024; "<dotted.config.path>: value";
+#          "scenario_glob: pattern".
+# period:  year:<config key>  the whole calendar year named by that key (e.g. demand_year)
+#          solve[+-Nd]        the solve period, widened by N days each side
+#          fixed:<start>/<end>  an explicit UTC period
+rules:
+  - key: demand/*
+    when: {historical: true}
+    period: year:demand_year
+    how: direct
+    source: espeni:ELEC_POWER_TOTAL_ESPENI
+    why: demand is ESPENI total for demand_year (scripts/demand/load.py:2699-2703)
+  - key: generation/solar
+    when: {historical: true, renewables.embedded.enabled: true, renewables.embedded.solar: true}
+    period: year:demand_year
+    how: direct
+    source: espeni:ELEC_POWER_NGEM_EMBEDDED_SOLAR_GENERATION
+    why: embedded solar = observed minus modelled REPD solar, so total solar is pinned (integrate_renewable_generators.py:2002-2140)
+  - key: generation/wind_embedded
+    when: {historical: true, renewables.embedded.enabled: true, renewables.embedded.wind: true}
+    period: year:demand_year
+    how: direct
+    source: espeni:ELEC_POWER_NGEM_EMBEDDED_WIND_GENERATION
+    why: embedded wind generator = observed NGEM series
+  - key: generation/nuclear
+    when: {historical: true}
+    period: year:modelled_year
+    how: direct
+    source: espeni:ELEC_POWER_ELEX_NUCLEAR
+    why: nuclear availability = observed output / capacity at nuclear_mc 10 (integrate_thermal_generators.py:2150-2235)
+  - key: flow/interconnector
+    when: {historical: true, interconnectors.historical_flow_mode: fixed}
+    period: year:modelled_year
+    how: direct
+    source: espeni:ELEC_POWER_ELEX_INT*
+    why: interconnector flows fixed to observed (rules/interconnectors.smk:229-258)
+  - key: price/wholesale
+    when: {historical: true, marginal_costs.empirical_calibration.enabled: true}
+    period: solve+-9d
+    how: fitted
+    source: elexon:MID
+    why: daily per-unit thermal MC from same-year MID and PN (calibrate_daily_mc.py:427, cal_year = modelled_year)
+  - key: generation/*
+    when: {historical: true, marginal_costs.empirical_calibration.enabled: true}
+    period: solve+-9d
+    how: fitted
+    source: elexon:PN
+    why: per-unit MC inferred from when each unit ran (physical notifications) in the same period
+  - key: generation/coal
+    when: {marginal_costs.empirical_calibration.enabled: true}
+    period: fixed:2020-01-01/2021-01-01
+    how: tuned
+    source: espeni/elexon 2020
+    why: carrier_mc_adjustments coal +15 GBP/MWh tuned to the 2020 coal-gas gap (config/defaults/base/marginal_costs.yaml, empirical_calibration.carrier_mc_adjustments)
+  - key: generation/biomass
+    when: {thermal.availability_factors.enabled: true}
+    period: fixed:2020-01-01/2021-01-01
+    how: fitted
+    source: espeni:ELEC_POWER_ELEX_BIOMASS 2020
+    why: biomass p_max_pu 0.53 = 2020 ESPENI output / capacity (config/defaults/base/thermal.yaml, availability_factors.factors)
+  - key: generation/biomass
+    when: {marginal_costs.biofuel_subsidy.enabled: true}
+    period: fixed:2020-01-01/2021-01-01
+    how: tuned
+    source: espeni 2020
+    why: biofuel subsidy tuned to match observed 2020 biomass dispatch (config/defaults/base/marginal_costs.yaml, biofuel_subsidy)
+  - key: generation/wind_*
+    when: {scenario_glob: "Validation_*"}
+    period: fixed:2020-01-01/2021-01-01
+    how: fitted
+    source: espeni 2020 (by month)
+    why: month-specific renewables.performance_factors in Validation_* scenarios (config/studies/validation_2020/)
+  - key: generation/solar
+    when: {scenario_glob: "Validation_*"}
+    period: fixed:2020-01-01/2021-01-01
+    how: fitted
+    source: espeni 2020 (by month)
+    why: month-specific renewables.performance_factors in Validation_* scenarios
+  - key: boundary/*
+    when: {network.transmission.outage_schedule.enabled: true}
+    period: solve
+    how: direct
+    source: neso:day_ahead_constraint_flows_limits
+    why: NESO day-ahead boundary limits enforced as constraints (solve_network.py:903-1181)
+  - key: bm/*
+    when: {market.enabled: true}
+    period: solve+-14d
+    how: direct
+    source: elexon:BOD
+    why: BM bid/offer prices from ELEXON BOD for the same days (elexon_data.py:1905-1908)
