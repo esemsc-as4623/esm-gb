@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 12:31:50 +0000
+Subject: [PATCH] Interconnectors: a blank commissioning year takes the year of
+ the register date
+
+NeuConnect has commissioning_date 01/08/2026 in the NESO register but a blank
+commissioning_year, so the historical filter treated it as unknown and kept it
+in the 2020 networks. A blank year now takes the year of commissioning_date.
+---
+ scripts/interconnectors/add_to_network.py | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/scripts/interconnectors/add_to_network.py b/scripts/interconnectors/add_to_network.py
+index e4bb042..9633834 100644
+--- a/scripts/interconnectors/add_to_network.py
++++ b/scripts/interconnectors/add_to_network.py
+@@ -316,6 +316,15 @@ def filter_interconnectors_by_commissioning_year(
+     for name, year in DECLARED_COMMISSIONING_YEARS.items():
+         rows = interconnectors_df['name'].astype(str).str.strip().str.lower().eq(name.lower()) & years.isna()
+         years.loc[rows] = year
++    # A blank year with a register commissioning date (NESO register, DD/MM/YYYY) takes the date's year:
++    # NeuConnect (01/08/2026) had a blank year and was kept in the 2020 networks.
++    if 'commissioning_date' in interconnectors_df.columns:
++        dates = pd.to_datetime(interconnectors_df['commissioning_date'], format='%d/%m/%Y', errors='coerce')
++        from_date = years.isna() & dates.notna()
++        if from_date.any():
++            years.loc[from_date] = dates.loc[from_date].dt.year
++            logger.info("Commissioning year from the register date: " + ", ".join(
++                f"{n}={int(y)}" for n, y in zip(interconnectors_df.loc[from_date, 'name'], years.loc[from_date])))
+     interconnectors_df['commissioning_year'] = years
+     unknown = interconnectors_df.loc[years.isna(), 'name'].astype(str).tolist()
+     if unknown:

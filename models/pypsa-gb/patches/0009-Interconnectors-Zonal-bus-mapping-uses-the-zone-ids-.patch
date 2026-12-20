@@ -1,0 +1,109 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 11:30:01 +0000
+Subject: [PATCH] Interconnectors: Zonal bus mapping uses the zone ids of the
+ zonal network
+
+The Zonal rows of bus_mapping.csv named regions (SCOTLAND, NORTH, SOUTH, WALES)
+that the zonal network (Z1_1..Z17) does not have. Interconnectors whose landing
+is more than 50 km from a zone centroid fall back to this table, so Moyle
+(Auchencrosh, 90 km from the nearest centroid) was dropped from every zonal
+network. Each landing point now maps to the zone whose polygon contains it
+(data/network/zonal/zones.geojson).
+---
+ data/interconnectors/bus_mapping.csv | 42 ++++++++++++++--------------
+ 1 file changed, 21 insertions(+), 21 deletions(-)
+
+diff --git a/data/interconnectors/bus_mapping.csv b/data/interconnectors/bus_mapping.csv
+index fd254ea..bcef07b 100644
+--- a/data/interconnectors/bus_mapping.csv
++++ b/data/interconnectors/bus_mapping.csv
+@@ -1,67 +1,67 @@
+ landing_point,country,network_model,bus,interconnector_name
+ Dover,GB,ETYS,SELL4A,IFA
+ Dover,GB,Reduced,Sellindge,IFA
+-Dover,GB,Zonal,SOUTH,IFA
++Dover,GB,Zonal,Z15,IFA
+ Sellindge,GB,ETYS,SELL4A,IFA Interconnector
+ Sellindge,GB,Reduced,Sellindge,IFA Interconnector
+-Sellindge,GB,Zonal,SOUTH,IFA Interconnector
++Sellindge,GB,Zonal,Z15,IFA Interconnector
+ Grain,GB,ETYS,GRAI41,IFA 2
+ Grain,GB,Reduced,Kemsley,IFA 2
+-Grain,GB,Zonal,SOUTH,IFA 2
++Grain,GB,Zonal,Z15,IFA 2
+ Grain,GB,ETYS,GRAI41,Britned
+ Grain,GB,Reduced,Kemsley,Britned
+-Grain,GB,Zonal,SOUTH,Britned
++Grain,GB,Zonal,Z15,Britned
+ Grain West,GB,ETYS,GRAI41,NeuConnect Interconnector
+ Grain West,GB,Reduced,Kemsley,NeuConnect Interconnector
+-Grain West,GB,Zonal,SOUTH,NeuConnect Interconnector
++Grain West,GB,Zonal,Z15,NeuConnect Interconnector
+ Chilling,GB,ETYS,CHIL41,IFA2 Interconnector
+ Chilling,GB,Reduced,Lovedean,IFA2 Interconnector
+-Chilling,GB,Zonal,SOUTH,IFA2 Interconnector
++Chilling,GB,Zonal,Z16,IFA2 Interconnector
+ Kingsnorth,GB,ETYS,KINO41,
+ Kingsnorth,GB,Reduced,Kemsley,
+-Kingsnorth,GB,Zonal,SOUTH,
++Kingsnorth,GB,Zonal,Z15,
+ Richborough,GB,ETYS,RICH41,Nemo Link
+ Richborough,GB,Reduced,Sellindge,Nemo Link
+-Richborough,GB,Zonal,SOUTH,Nemo Link
++Richborough,GB,Zonal,Z15,Nemo Link
+ Blyh,GB,ETYS,BLYT21,North Sea Link (NSL)
+ Blyh,GB,Reduced,Stella West,North Sea Link (NSL)
+-Blyh,GB,Zonal,NORTH,North Sea Link (NSL)
++Blyh,GB,Zonal,Z7,North Sea Link (NSL)
+ Blyth,GB,ETYS,BLYT21,NS Link
+ Blyth,GB,Reduced,Stella West,NS Link
+-Blyh,GB,Zonal,NORTH,NS Link
++Blyh,GB,Zonal,Z7,NS Link
+ Bicker Fen,GB,ETYS,BICF41,Viking Link Denmark Interconnector
+ Bicker Fen,GB,Reduced,Keadby,Viking Link Denmark Interconnector
+-Bicker Fen,GB,Zonal,NORTH,Viking Link Denmark Interconnector
++Bicker Fen,GB,Zonal,Z10,Viking Link Denmark Interconnector
+ Hawthorne Pit,GB,ETYS,HAWP41,
+ Hawthorne Pit,GB,Reduced,Stella West,
+-Hawthorne Pit,GB,Zonal,NORTH,
++Hawthorne Pit,GB,Zonal,Z7,
+ Peterhead,GB,ETYS,PEHE4J,
+ Peterhead,GB,Reduced,Peterhead,
+-Peterhead,GB,Zonal,SCOTLAND,
++Peterhead,GB,Zonal,Z2,
+ Hunterston,GB,ETYS,HUNE4-,
+ Hunterston,GB,Reduced,Neilston,
+-Hunterston,GB,Zonal,SCOTLAND,
++Hunterston,GB,Zonal,Z5,
+ Auchencrosh,GB,ETYS,AUCH2-,Auchencrosh (interconnector CCT)
+ Auchencrosh,GB,Reduced,Neilston,Auchencrosh (interconnector CCT)
+-Auchencrosh,GB,Zonal,SCOTLAND,Auchencrosh (interconnector CCT)
++Auchencrosh,GB,Zonal,Z6,Auchencrosh (interconnector CCT)
+ Auchencrosh,GB,ETYS,AUCH2-,Moyle
+ Auchencrosh,GB,Reduced,Neilston,Moyle
+-Auchencrosh,GB,Zonal,SCOTLAND,Moyle
++Auchencrosh,GB,Zonal,Z6,Moyle
+ Pembroke,GB,ETYS,PEMB41,
+ Pembroke,GB,Reduced,Deeside,
+-Pembroke,GB,Zonal,WALES,
++Pembroke,GB,Zonal,Z13,
+ Pembroke,GB,ETYS,PEMB41,Greenlink
+ Pembroke,GB,Reduced,Deeside,Greenlink
+-Pembroke,GB,Zonal,WALES,Greenlink
++Pembroke,GB,Zonal,Z13,Greenlink
+ Deeside,GB,ETYS,FLIB41,
+ Deeside,GB,Reduced,Deeside,
+-Deeside,GB,Zonal,WALES,
++Deeside,GB,Zonal,Z9,
+ Deeside,GB,ETYS,FLIB41,East West Interconnector
+ Deeside,GB,Reduced,Deeside,East West Interconnector
+-Deeside,GB,Zonal,WALES,East West Interconnector
++Deeside,GB,Zonal,Z9,East West Interconnector
+ Bispham,GB,ETYS,STAH4A,Isle of Man Interconnector
+ Bispham,GB,Reduced,Penwortham,Isle of Man Interconnector
+-Bispham,GB,Zonal,NORTH,Isle of Man Interconnector
++Bispham,GB,Zonal,Z9,Isle of Man Interconnector
+ Ballylumford,NI,ETYS,BALL_275,Moyle
+ Ballylumford,NI,Reduced,NI_275,Moyle
+ Ballylumford,NI,Zonal,NI,Moyle
