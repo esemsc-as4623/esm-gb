@@ -29,8 +29,12 @@ _esm_pbs_ncpus() {
     [[ -n "${PBS_JOBID:-}" ]] && command -v qstat >/dev/null || return 0
     qstat -f "$PBS_JOBID" 2>/dev/null | awk -F' = ' '/Resource_List.ncpus/ {print $2; exit}'
 }
-ESM_NCPUS="$(_esm_pbs_ncpus)"
-ESM_NCPUS="${ESM_NCPUS:-${NCPUS:-${PBS_NCPUS:-4}}}"
+ESM_NCPUS="$(_esm_pbs_ncpus)"; ESM_NCPUS_FROM="qstat Resource_List.ncpus"
+if [[ -z "$ESM_NCPUS" ]]; then
+    if [[ -n "${NCPUS:-}" ]]; then ESM_NCPUS="$NCPUS"; ESM_NCPUS_FROM="\$NCPUS"
+    elif [[ -n "${PBS_NCPUS:-}" ]]; then ESM_NCPUS="$PBS_NCPUS"; ESM_NCPUS_FROM="\$PBS_NCPUS"
+    else ESM_NCPUS=4; ESM_NCPUS_FROM="default"; fi
+fi
 ESM_COLLECTED=()
 
 esm_init() {
@@ -53,6 +57,7 @@ esm_init() {
     trap _esm_finish EXIT
     echo ">> Run $ESM_RUN_ID"
     echo "   dir: $ESM_RUN_DIR"
+    echo "   cpus: $ESM_NCPUS (from $ESM_NCPUS_FROM)"
 
     cd "$ESM_ROOT"
     _esm_gurobi_licence

@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 11:09:02 +0000
+Subject: [PATCH] Solve: start the solver log afresh for each solve
+
+Gurobi appends to its LogFile, so logs/solve_network_{scenario}.solver.log mixed the
+solves of every earlier run of the scenario.
+---
+ scripts/solve/solve_network.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/scripts/solve/solve_network.py b/scripts/solve/solve_network.py
+index c81979d..54a9aa7 100644
+--- a/scripts/solve/solve_network.py
++++ b/scripts/solve/solve_network.py
+@@ -2423,6 +2423,8 @@ if __name__ == "__main__":
+         # logs/solve_network_{scenario}.log -> logs/solve_network_{scenario}.solver.log
+         solver_log = str(Path(log_path).with_suffix(".solver.log")) if str(log_path).endswith(".log") else None
+         if solver_log:
++            # Gurobi appends to LogFile: start fresh, so the file holds this solve only.
++            Path(solver_log).unlink(missing_ok=True)
+             logger.info(f"Solver log: {solver_log}")
+ 
+         status, termination_condition = network.optimize(

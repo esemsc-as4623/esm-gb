@@ -30,7 +30,7 @@ check=resources/analysis/CP30_FFR_2030_stage1_cp30_stage1_validation
 
 # A FAIL row fails the check rule after writing its outputs (and a *_failed_run.csv copy): keep going
 # so the results are collected either way.
-snakemake --config scenario="$scenarios" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS" \
+snakemake --config scenario="$scenarios" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS" --show-failed-logs \
 	--keep-going -- "$check.csv" || echo "!! CP30 Stage 1 check reported FAIL rows or a rule failed; see below"
 
 for m in "${MONTHS[@]}"; do esm_collect_outputs "CP30_FFR_2030_${m}_stage1"; done

@@ -70,12 +70,20 @@ run_with() {
 	pypsa_gb_check_resources
 	for s in "${scenarios[@]}"; do
 		label="${s}__pypsa${version}"
+		local mark="$ESM_RUN_DIR/.mark_$label"
+		touch "$mark"
 		# A failure under one version is a result of the A/B check, not a reason to skip the other.
-		if ! snakemake --config scenario="$s" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS"; then
-			echo "!! $s failed under PyPSA $version; the error is in logs/ (collected below)"
+		# --show-failed-logs prints the failed rule's log here: both versions write the same log paths,
+		# so the second run would otherwise overwrite the first one's error.
+		if ! snakemake --config scenario="$s" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS" --show-failed-logs; then
+			echo "!! $s failed under PyPSA $version"
 			ab_failed+=("$s|$version")
 		fi
 		esm_collect_outputs "$s" "$label"
+		# This version's own logs, before the next version overwrites them.
+		mkdir -p "$ESM_RUN_DIR/outputs/$label/logs"
+		(cd "$MODEL_WORKDIR" && find logs benchmarks .snakemake/log -type f -newer "$mark" \
+			-exec cp --parents -p {} "$ESM_RUN_DIR/outputs/$label/logs/" \; 2>/dev/null) || true
 		solved["$s|$version"]="$ESM_RUN_DIR/outputs/$label/resources/network/${s}_solved.nc"
 	done
 }

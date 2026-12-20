@@ -20,6 +20,6 @@ snakemake -s Snakefile_cutouts --cores 1
 # (overlay/config/studies/esm-gb.yaml), replacing upstream's Historical_2020_clustered (still broken in v2.3.0).
 for scenario in Historical_2020_zonal Historical_2020_reduced Historical_2020_ETYS Baseline_2020_clustered; do
 	# solver_threads (patch 0004): v2.3.0's default is 2 threads; use the job's CPUs.
-	snakemake --config scenario="$scenario" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS"
+	snakemake --config scenario="$scenario" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS" --show-failed-logs
 	esm_collect_outputs "$scenario"
 done
