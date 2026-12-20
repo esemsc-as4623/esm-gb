@@ -9,7 +9,7 @@
 # and solved once under the reference environment (PyPSA 1.0.7, upstream's pin) and once under ours
 # (PyPSA 1.2.4, models/pypsa-gb/uv.lock). Differences beyond solver tolerance come from PyPSA alone.
 #
-# 1. Once, on a login node (jobs install offline), build the reference environment:
+# 1. Once, on a login node (jobs install offline), build the reference and esm-gb environments:
 #      PREPARE_ONLY=1 bash workflows/pypsa_ab.pbs
 # 2. Submit from the repo root:
 #      qsub workflows/pypsa_ab.pbs
@@ -39,6 +39,9 @@ if [[ "${PREPARE_ONLY:-0}" == 1 ]]; then
     export PATH="$HOME/.local/bin:$PATH"
     UV_OFFLINE=0 make_ref_env
     "$REF_DIR/.venv/bin/python" -c "import pypsa; print(f'reference env ready: PyPSA {pypsa.__version__}')"
+    # The esm-gb environment, for esm-compare at the end of the job (jobs cannot download it).
+    UV_OFFLINE=0 uv sync --locked --project "$ROOT"
+    echo "esm-gb env ready (esm-compare)"
     exit 0
 fi
 
