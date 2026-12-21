@@ -1,0 +1,36 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_cp30_untuned
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+# CP30 FFR 2030 Stage 1 without the knobs fitted to CP30's outputs (overlay/config/studies/esm_cp30/):
+# no battery round-trip override (0.7), no 15 GBP/MWh storage cost floor, no interconnector hurdle refit,
+# no hydrogen offtake scale, no churn sink, no scarcity pricing. The market rules (contract-aware
+# curtailment, must-take rooftop solar) and the shared CP30 build are upstream's. Its distance from CP30 is
+# the honest measure of how far the untuned model is from NESO's; compare with workflows/cp30.pbs.
+# Upstream's Stage 1 check judges ES1 energy here (energy_basis es1), since nothing is fitted to it.
+#
+# Builds the shared 2030 ETYS network (CP30_FFR_2030) if it is not current, then twelve monthly solves.
+# Submit from the repo root:   qsub workflows/cp30_untuned.pbs
+
+export PYPSA_GB_STUDIES=esm-gb,cp30_2030,esm_cp30
+source "$PBS_O_WORKDIR/workflows/common.sh"
+esm_init pypsa-gb
+cd "$MODEL_WORKDIR"
+
+snakemake -s Snakefile_cutouts --cores 1
+
+MONTHS=(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec)
+scenarios=$(printf 'CP30_FFR_2030_%s_stage1_untuned,' "${MONTHS[@]}"); scenarios=${scenarios%,}
+check=resources/analysis/CP30_FFR_2030_stage1_untuned_cp30_stage1_validation
+
+# FAIL rows are expected here (nothing is fitted to CP30): keep going so results are collected either way.
+snakemake --config scenario="$scenarios" solver_threads="$ESM_NCPUS" --cores "$ESM_NCPUS" --show-failed-logs \
+	--keep-going -- "$check.csv" || echo "!! the Stage 1 check reported FAIL rows or a rule failed; see below"
+
+for m in "${MONTHS[@]}"; do esm_collect_outputs "CP30_FFR_2030_${m}_stage1_untuned"; done
+mkdir -p "$ESM_RUN_DIR/benchmark/cp30_stage1_untuned"
+cp -p "$check".csv "$check".json "${check}"*failed_run.csv "$ESM_RUN_DIR/benchmark/cp30_stage1_untuned/" 2>/dev/null || true
+ls -l "$ESM_RUN_DIR/benchmark/cp30_stage1_untuned/"

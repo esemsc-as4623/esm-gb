@@ -1,0 +1,47 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_dispatch_a
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+# Dispatch formulation study, Stage A (validation/PLAN.md, Decisions of 2026-12-21): do ramp limits and
+# unit commitment make the simplified model behave more like the real system, especially at stress?
+# Stage 1 (wholesale, copperplate, rolling day-ahead) on the Zonal network, full years 2019 and 2020,
+# one scenario per arm (overlay/config/studies/esm-gb.yaml, Dispatch_<year>_<arm>):
+#   A0_noramp_1h  A0_noramp_3h   plain LP, no ramp limits, hourly / 3-hour blocks
+#   A1_ramp_1h    A1_ramp_3h     LP with upstream's ramp limits (the default)
+#   A2_uclin_1h                  linearised unit commitment + ramps
+# A3_ucmilp_1h (MILP commitment) is defined but not run by default: on PyPSA 1.2.4 it needs the
+# commitment patch. Add it with  qsub -v DISPATCH_ARMS="... A3_ucmilp_1h" ...
+#
+# Each arm builds its own network (ramp limits are set at build time), then solves Stage 1 only
+# (market.wholesale_only). Scoring against ELEXON is done afterwards from the collected outputs.
+#
+# Submit from the repo root:
+#   qsub workflows/dispatch_stage_a.pbs
+#   qsub -v DISPATCH_YEARS="2020",DISPATCH_ARMS="A1_ramp_1h A2_uclin_1h" workflows/dispatch_stage_a.pbs
+# After a running job on the same model:   qsub -W depend=afterany:<job id> workflows/dispatch_stage_a.pbs
+
+export PYPSA_GB_STUDIES=esm-gb
+source "$PBS_O_WORKDIR/workflows/common.sh"
+esm_init pypsa-gb
+cd "$MODEL_WORKDIR"
+
+years=(${DISPATCH_YEARS:-2019 2020})
+arms=(${DISPATCH_ARMS:-A0_noramp_1h A0_noramp_3h A1_ramp_1h A1_ramp_3h A2_uclin_1h})
+scenarios=(); targets=()
+for y in "${years[@]}"; do
+	for a in "${arms[@]}"; do
+		s="Dispatch_${y}_${a}"; scenarios+=("$s")
+		targets+=("resources/market/${s}_wholesale.nc" "resources/market/${s}_wholesale_price.csv")
+	done
+done
+list=$(IFS=,; echo "${scenarios[*]}")
+echo ">> ${#scenarios[@]} scenarios: $list"
+
+# Each Stage 1 solve claims 2 threads (rule solve_wholesale_market), so --cores 16 runs up to 8 at once.
+snakemake --config scenario="$list" --cores "$ESM_NCPUS" --show-failed-logs --keep-going -- "${targets[@]}" \
+	|| echo "!! at least one build or solve failed; see above (results of the others are collected)"
+
+for s in "${scenarios[@]}"; do esm_collect_outputs "$s"; done

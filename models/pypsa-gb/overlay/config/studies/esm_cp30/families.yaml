@@ -1,0 +1,21 @@
+# Upstream's Stage 1 family is [cp30_ffr_2030_month, market_stage1] with
+# market_stage1 = [self_dispatch, must_take_and_storage, stage1_calibration, churn_sink_20pct].
+# This family keeps the market's structural rules and drops what was fitted to CP30's own outputs:
+#   kept     self_dispatch (CfD curtailment order and contract-value BM bids: how the real market works);
+#            must-take rooftop solar (CP30_small_scale_solar_gsp); the shared CP30 build (fleet, demand, costs).
+#   dropped  battery round trip 0.7 (storage_round_trip_override; the build's own value applies);
+#            storage_marginal_cost_floor 15 GBP/MWh (back to the default 1.0);
+#            interconnector hurdle refit and hydrogen_offtake_scale 0.9353 (stage1_calibration);
+#            churn_sink (20% of storage power, fitted to ES1 curtailment);
+#            scarcity pricing (its curve is calibrated on the 2024 N2EX-model gap).
+# ES1 energy is judged (energy_basis es1, the CP30 default), not reported as INFO: nothing here is fitted to it.
+
+stage1_untuned:
+  description: wholesale market (Stage 1) without CP30-fitted knobs
+  inherits: [cp30_ffr_2030_month, self_dispatch]
+  market:
+    must_take_generation:
+      data_sources: [CP30_small_scale_solar_gsp]
+    wholesale:
+      scarcity_pricing:
+        enabled: false

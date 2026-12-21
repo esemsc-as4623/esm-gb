@@ -1,0 +1,7 @@
+# esm-gb: CP30 FFR 2030 Stage 1 without the CP30-fitting knobs (workflows/cp30_untuned.pbs).
+# Loaded with upstream's cp30_2030 study (PYPSA_GB_STUDIES=esm-gb,cp30_2030,esm_cp30), whose templates it uses.
+# Ids follow upstream's family_id, so upstream's Stage 1 check (rule validate_CP30_stage1) picks the family up
+# as CP30_FFR_2030_stage1_untuned.
+label: esm-gb CP30 FFR 2030 (untuned)
+year: 2030
+family_id: CP30_FFR_2030_{Mon}_{family}

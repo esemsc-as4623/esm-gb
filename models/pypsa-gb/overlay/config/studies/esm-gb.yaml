@@ -69,6 +69,89 @@ templates:
   year_2020_period:
     solve_period: {enabled: true, start: "2020-01-01 00:00", end: "2020-12-31 23:00"}
 
+  # ── Dispatch formulation study (Stage A; workflows/dispatch_stage_a.pbs) ──
+  # Question: do ramp limits and unit commitment make the simplified model behave more like
+  # the real system, especially at times of stress? (validation/PLAN.md, Decisions of
+  # 2026-12-21.) Every arm shares this template, so arms differ only in formulation:
+  #   - Stage 1 only (wholesale, copperplate, rolling day-ahead with 24 h look-ahead): the
+  #     formulation is national, so the cheapest network (Zonal) is used.
+  #   - Marginal costs from fuel and carbon prices (upstream's historical tables), NOT
+  #     empirical_calibration: those are each plant's same-year switch-on price from MID, which
+  #     puts observed prices into the model and already contains start costs, so commitment
+  #     would count them twice.
+  #   - Scarcity pricing off: its curve is calibrated on 2024 N2EX, a test year.
+  #   - Interconnector flows fixed to observed (upstream default, historical_flow_mode: fixed),
+  #     identical in every arm.
+  #   - Thermal availability factors (2020 actuals) and ROC income (biofuel_subsidy) on, as in
+  #     the calibration template: fitted on the fit year, identical in every arm.
+  dispatch_study:
+    network_model: Zonal
+    market:
+      enabled: true
+      wholesale_only: true
+      wholesale:
+        mode: rolling_day_ahead
+        scarcity_pricing:
+          enabled: false
+    marginal_costs:
+      nuclear_mc: 10.0
+      empirical_calibration:
+        enabled: false
+      biofuel_subsidy:
+        enabled: true
+    support:
+      labels:
+        enabled: true
+      dispatch_costs:
+        enabled: true
+    thermal:
+      availability_factors:
+        enabled: true
+
+  historical_2019:
+    targets: {source: historical, edition: null, pathway: null}
+    method: historical
+    modelled_year: 2019
+    renewables_year: 2019
+    demand_year: 2019
+  year_2019_period:
+    solve_period: {enabled: true, start: "2019-01-01 00:00", end: "2019-12-31 23:00"}
+
+  # Arms. A0: plain LP, no ramp limits. A1: LP with upstream's ramp limits (thermal.ramping,
+  # the default). A2: linearised unit commitment (PyPSA's relaxation, Hua et al. 2017: minimum
+  # stable generation, start costs, minimum up/down times as an LP) with ramp limits.
+  # A3 (MILP commitment, method milp_fixed) is defined but not in the default job list.
+  arm_noramp:
+    thermal:
+      ramping:
+        enabled: false
+  arm_ramp:
+    thermal:
+      ramping:
+        enabled: true
+  arm_uc_linearized:
+    thermal:
+      ramping:
+        enabled: true
+    market:
+      wholesale:
+        unit_commitment:
+          enabled: true
+          method: linearized
+  arm_uc_milp:
+    thermal:
+      ramping:
+        enabled: true
+    market:
+      wholesale:
+        unit_commitment:
+          enabled: true
+          method: milp_fixed
+  blocks_3h:
+    market:
+      wholesale:
+        temporal_resolution_hours: 3
+
 # ──────────────────────────────────────────────────────────────────────────────
 # BASELINE (workflows/baseline.pbs): upstream defaults, no calibration
 # ──────────────────────────────────────────────────────────────────────────────
@@ -135,3 +218,58 @@ Runtime_2020_clustered_1m:
 Runtime_2020_clustered_1y:
   inherits: [historical_2020, calibration, year_2020_period, gsp_clustered]
   description: "Runtime study - 2020 ETYS clustered to GSP zones - 1 year"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DISPATCH FORMULATION STUDY, STAGE A (workflows/dispatch_stage_a.pbs)
+# ──────────────────────────────────────────────────────────────────────────────
+# Selection years 2019 and 2020; 2021-2024 are confirmed once, with the choice frozen.
+# Scored on hours and stress hours against ELEXON (FUELHH, MID) on measures that do not
+# depend on the fuel-price level (Stage A); price levels wait for daily fuel prices (Stage B).
+
+Dispatch_2019_A0_noramp_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_noramp]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP, no ramp limits, hourly"
+
+Dispatch_2019_A0_noramp_3h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_noramp, blocks_3h]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP, no ramp limits, 3-hour blocks"
+
+Dispatch_2019_A1_ramp_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_ramp]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP with ramp limits, hourly"
+
+Dispatch_2019_A1_ramp_3h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_ramp, blocks_3h]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP with ramp limits, 3-hour blocks"
+
+Dispatch_2019_A2_uclin_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_uc_linearized]
+  description: "Dispatch study 2019 (Zonal, Stage 1): linearised unit commitment + ramps, hourly"
+
+Dispatch_2019_A3_ucmilp_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_uc_milp]
+  description: "Dispatch study 2019 (Zonal, Stage 1): MILP unit commitment + ramps, hourly (needs the 1.2.4 commitment patch)"
+
+Dispatch_2020_A0_noramp_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_noramp]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP, no ramp limits, hourly"
+
+Dispatch_2020_A0_noramp_3h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_noramp, blocks_3h]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP, no ramp limits, 3-hour blocks"
+
+Dispatch_2020_A1_ramp_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, hourly"
+
+Dispatch_2020_A1_ramp_3h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, blocks_3h]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, 3-hour blocks"
+
+Dispatch_2020_A2_uclin_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_uc_linearized]
+  description: "Dispatch study 2020 (Zonal, Stage 1): linearised unit commitment + ramps, hourly"
+
+Dispatch_2020_A3_ucmilp_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_uc_milp]
+  description: "Dispatch study 2020 (Zonal, Stage 1): MILP unit commitment + ramps, hourly (needs the 1.2.4 commitment patch)"
