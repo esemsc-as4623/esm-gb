@@ -22,6 +22,7 @@ prophet = ["prophet>=1.1"]
 [project.scripts]
 esm-fetch-elexon = "esm.observed.elexon:main"
 esm-fetch-neso = "esm.observed.neso:main"
+esm-fetch-modo = "esm.observed.modo:main"
 esm-score = "esm.validation.score:main"
 esm-periods = "esm.periods.pipeline:main"
 esm-compare = "esm.validation.compare:main"
