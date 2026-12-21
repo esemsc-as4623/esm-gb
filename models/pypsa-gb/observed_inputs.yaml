@@ -40,6 +40,12 @@ rules:
     how: direct
     source: espeni:ELEC_POWER_ELEX_INT*
     why: interconnector flows fixed to observed (rules/interconnectors.smk:229-258)
+  - key: price/gas
+    when: {marginal_costs.daily_prices.enabled: true}
+    period: solve
+    how: direct
+    source: ons:SAP_GAS
+    why: daily gas System Average Price fed into thermal marginal costs (patch 0011, apply_daily_prices); an input, no scored metric is a gas price
   - key: price/wholesale
     when: {historical: true, marginal_costs.empirical_calibration.enabled: true}
     period: solve+-9d

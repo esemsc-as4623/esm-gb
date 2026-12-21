@@ -1,0 +1,216 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 19:37:35 +0000
+Subject: [PATCH] Marginal costs: optional daily fuel and carbon prices
+ (marginal_costs.daily_prices)
+
+A CSV of daily gas, coal, oil, biomass (GBP/MWh_th) and carbon (GBP/tCO2)
+prices; each formula-priced generator's cost moves day by day by the
+difference between its cost at that day's prices and at the annual ones,
+added to whatever cost series earlier steps built. Off by default; refused
+together with empirical_calibration, whose daily values already follow
+observed prices.
+---
+ config/defaults/base/marginal_costs.yaml   |   9 ++
+ rules/generators.smk                       |  13 +++
+ scripts/generators/apply_marginal_costs.py | 115 +++++++++++++++++++++
+ 3 files changed, 137 insertions(+)
+
+diff --git a/config/defaults/base/marginal_costs.yaml b/config/defaults/base/marginal_costs.yaml
+index 4fc857b..18a9aa1 100644
+--- a/config/defaults/base/marginal_costs.yaml
++++ b/config/defaults/base/marginal_costs.yaml
+@@ -177,6 +177,15 @@ empirical_calibration:
+   carrier_mc_adjustments:
+     coal: 15.0                         # +GBP 15/MWh carbon cost premium
+ 
++# Daily fuel and carbon prices (scripts/generators/apply_marginal_costs.py, apply_daily_prices). file: CSV with a
++# date column (YYYY-MM-DD, one row per day of the solve) and any of gas, coal, oil, biomass (GBP/MWh_th) and carbon
++# (GBP/tCO2, everything a GB plant pays: ETS plus Carbon Price Support); a column left out keeps the scenario's annual
++# value. Each formula-priced generator's cost moves day by day by the difference between its cost at that day's prices
++# and at the annual ones. Not with empirical_calibration, whose daily values already follow observed prices.
++daily_prices:
++  enabled: false
++  file: null
++
+ # By-product adjustments for carriers whose fuel is paid for by a by-product (empty for most scenarios). Modes:
+ # gate_fee_covers_fuel_and_carbon, heat_credit.
+ # Energy from waste is paid 92-110 GBP a tonne to take residual waste (letsrecycle.com EfW gate fee index, 2025)
+diff --git a/rules/generators.smk b/rules/generators.smk
+index af206bb..2d812f6 100644
+--- a/rules/generators.smk
++++ b/rules/generators.smk
+@@ -945,6 +945,16 @@ def _carrier_correction_factors_file(scenario_id):
+     return []
+ 
+ 
++def _daily_prices_file(scenario_id):
++    """The daily fuel and carbon price CSV (marginal_costs.daily_prices) if enabled, else None."""
++    daily = scenarios.get(scenario_id, {}).get('marginal_costs', {}).get('daily_prices', {}) or {}
++    if not daily.get('enabled', False):
++        return None
++    if not daily.get('file'):
++        raise ValueError(f"{scenario_id}: marginal_costs.daily_prices is enabled but names no file")
++    return daily['file']
++
++
+ def _future_cost_source_file(scenario_id):
+     """Return the generated commodity source required by a future-cost case."""
+     future_costs = scenarios.get(scenario_id, {}).get('marginal_costs', {}).get(
+@@ -1107,6 +1117,8 @@ rule apply_marginal_costs_to_network:
+         correction_factors=lambda w: _carrier_correction_factors_file(w.scenario),
+         # Optional: generated external commodity source (e.g. NESO Annex 4).
+         future_cost_source=lambda w: _future_cost_source_file(w.scenario),
++        # Optional: daily fuel and carbon prices (marginal_costs.daily_prices)
++        daily_prices=lambda w: _daily_prices_file(w.scenario) or [],
+     output:
+         network=f"{resources_path}/network/{{scenario}}_network_demand_renewables_thermal_generators_costs.pkl",
+         marginal_costs_csv=f"{resources_path}/generators/{{scenario}}_marginal_costs_breakdown.csv"
+@@ -1117,6 +1129,7 @@ rule apply_marginal_costs_to_network:
+         thermal_mc_file=lambda w: f"{resources_path}/marginal_costs/{w.scenario}_daily_empirical_mc.csv" if _daily_mc_enabled(w.scenario) else None,
+         renewable_mc_file=lambda w: f"{resources_path}/marginal_costs/{w.scenario}_renewable_empirical_mc.csv" if _renewable_mc_enabled(w.scenario) else None,
+         correction_factors_file=lambda w: _carrier_correction_factors_file(w.scenario) or None,
++        daily_prices_file=lambda w: _daily_prices_file(w.scenario),
+     log:
+         "logs/marginal_costs_{scenario}.log"
+     benchmark:
+diff --git a/scripts/generators/apply_marginal_costs.py b/scripts/generators/apply_marginal_costs.py
+index f14de39..f6909e3 100644
+--- a/scripts/generators/apply_marginal_costs.py
++++ b/scripts/generators/apply_marginal_costs.py
+@@ -9,6 +9,7 @@ Flat if/elif logic — no layers, no static prerun files.
+ """
+ 
+ import json
++import logging
+ from copy import deepcopy
+ from pathlib import Path
+ 
+@@ -1428,6 +1429,116 @@ def apply_time_varying_mc(network, scenario_config, daily_mc_file=None):
+     logger.info(f"  MC range: {mc_t.min().min():.2f}-{mc_t.max().max():.2f}/MWh")
+ 
+ 
++DAILY_PRICE_COLUMNS = ('gas', 'coal', 'oil', 'biomass', 'carbon')
++
++
++def apply_daily_prices(network, mc_df: pd.DataFrame, fuel_prices: dict, carbon_price: float,
++                       scenario_config: dict, daily_prices_file=None) -> pd.DataFrame:
++    """Move each generator's cost day by day with observed fuel and carbon prices.
++
++    The costs are recomputed (apply_marginal_costs_to_network) at the annual prices and at each day's
++    prices (``daily_prices_file``, marginal_costs.daily_prices); a generator whose cost changes gets the
++    difference added, per day, to its cost series (generators_t.marginal_cost if it has one, else its
++    static cost), so whatever the earlier steps built (e.g. the seasonal heat credit) keeps its shape.
++    The static cost and ``mc_df`` take the period mean, with its daily min and max.
++
++    Args:
++        network: network whose costs apply_marginal_costs_to_network has set.
++        mc_df: that function's breakdown at the annual prices.
++        fuel_prices: the annual fuel prices (``load_fuel_prices``), GBP/MWh_th.
++        carbon_price: the annual carbon price, GBP/tCO2.
++        scenario_config: the scenario.
++        daily_prices_file: CSV with ``date`` and any of DAILY_PRICE_COLUMNS.
++
++    Returns:
++        ``mc_df`` with the period mean cost of the generators that moved.
++    """
++    global logger
++    mc_config = (scenario_config or {}).get('marginal_costs', {}) or {}
++    if not (mc_config.get('daily_prices') or {}).get('enabled', False):
++        return mc_df
++    if (mc_config.get('empirical_calibration') or {}).get('enabled', False):
++        raise ValueError("marginal_costs.daily_prices and empirical_calibration both enabled: the empirical "
++                         "daily costs already follow observed prices; enable one of them")
++    if not daily_prices_file:
++        raise ValueError("marginal_costs.daily_prices is enabled but no file was given")
++
++    prices = pd.read_csv(daily_prices_file)
++    prices['date'] = pd.to_datetime(prices['date']).dt.normalize()
++    prices = prices.set_index('date')
++    columns = [c for c in DAILY_PRICE_COLUMNS if c in prices.columns]
++    if not columns:
++        raise ValueError(f"{daily_prices_file}: none of the columns {DAILY_PRICE_COLUMNS}")
++    snapshot_days = pd.DatetimeIndex(network.snapshots).normalize()
++    days = snapshot_days.unique()
++    missing = days.difference(prices.index)
++    if len(missing):
++        raise ValueError(f"{daily_prices_file}: no prices for {len(missing)} day(s) of the snapshots, "
++                         f"first {missing[0].date()}")
++    prices = prices.loc[days, columns].astype(float)
++    if prices.isna().any().any():
++        raise ValueError(f"{daily_prices_file}: blank prices within the snapshots")
++
++    base = {'gas': fuel_prices['gas'], 'coal': fuel_prices['coal'], 'oil': fuel_prices['oil'],
++            'biomass': fuel_prices['biomass'], 'waste': fuel_prices['waste'], 'hydrogen': fuel_prices['H2']}
++    logger.info("=" * 60)
++    logger.info(f"DAILY PRICES ({', '.join(columns)}) from {daily_prices_file}, {len(days)} days")
++    for c in columns:
++        annual = carbon_price if c == 'carbon' else base[c]
++        logger.info(f"  {c}: annual {annual:.2f}, daily mean {prices[c].mean():.2f} "
++                    f"({prices[c].min():.2f}-{prices[c].max():.2f})")
++
++    static = network.generators['marginal_cost'].copy()
++    quiet, real_logger = logging.getLogger('apply_marginal_costs.daily'), logger
++    quiet.disabled = True
++    daily = {}
++    try:
++        logger = quiet
++        # the reference: the same costs at the annual prices, before any later step reshaped them
++        annual_mc = apply_marginal_costs_to_network(network, fuel_prices, carbon_price, scenario_config)
++        annual_mc = annual_mc.set_index('generator')['marginal_cost'].astype(float)
++        for day, row in prices.iterrows():
++            day_fuel = _expand_fuel_prices({**base, **{c: row[c] for c in columns if c != 'carbon'}})
++            day_carbon = float(row['carbon']) if 'carbon' in columns else carbon_price
++            day_df = apply_marginal_costs_to_network(network, day_fuel, day_carbon, scenario_config)
++            daily[day] = day_df.set_index('generator')['marginal_cost'].astype(float)
++    finally:
++        logger = real_logger
++        network.generators['marginal_cost'] = static
++    shift = pd.DataFrame(daily).T.sub(annual_mc, axis=1)            # day x generator
++    shift = shift.loc[:, shift.abs().max() > 1e-9]
++    if shift.empty:
++        logger.info("  no generator cost depends on these prices")
++        return mc_df
++
++    names = list(shift.columns)
++    varying = network.generators_t.marginal_cost
++    if varying is None or varying.empty:
++        varying = pd.DataFrame(index=network.snapshots)
++    varying = varying.reindex(index=network.snapshots)
++    current = pd.DataFrame({n: varying[n] if n in varying.columns else static[n] for n in names},
++                           index=network.snapshots)
++    mc_t = current + shift.reindex(snapshot_days).to_numpy()
++    network.generators_t['marginal_cost'] = pd.concat(
++        [varying.drop(columns=[n for n in names if n in varying.columns]), mc_t], axis=1)
++    mean_mc = mc_t.mean()
++    network.generators.loc[names, 'marginal_cost'] = mean_mc.to_numpy()
++    rows = mc_df['generator'].isin(names)
++    index = mc_df.index[rows]
++    gens = mc_df.loc[index, 'generator']
++    mc_df.loc[index, 'marginal_cost'] = mean_mc[gens].to_numpy()
++    mc_df.loc[index, 'marginal_cost_daily_min'] = mc_t.min()[gens].to_numpy()
++    mc_df.loc[index, 'marginal_cost_daily_max'] = mc_t.max()[gens].to_numpy()
++    mc_df.loc[index, 'source'] = mc_df.loc[index, 'source'].astype(str) + '|daily_prices'
++    by_carrier = mc_df.loc[index].groupby('carrier').agg(
++        n=('generator', 'size'), mean=('marginal_cost', 'mean'),
++        low=('marginal_cost_daily_min', 'min'), high=('marginal_cost_daily_max', 'max'))
++    for carrier, r in by_carrier.iterrows():
++        logger.info(f"  {carrier:20s}: {int(r['n']):4d} units, mean {r['mean']:7.2f} "
++                    f"(daily {r['low']:.2f}-{r['high']:.2f})")
++    return mc_df
++
++
+ # ══════════════════════════════════════════════════════════════════════════════
+ # SNAKEMAKE ENTRY POINT
+ # ══════════════════════════════════════════════════════════════════════════════
+@@ -1474,6 +1585,10 @@ def main():
+         # from the static column and would otherwise flatten the seasonal credit.
+         mc_df = apply_seasonal_heat_profile(network, mc_df, scenario_config)
+ 
++        # Last, as a shift on whatever cost series the steps above built.
++        mc_df = apply_daily_prices(network, mc_df, fuel_prices, carbon_price, scenario_config,
++                                   getattr(snakemake.params, 'daily_prices_file', None))
++
+         # Save outputs
+         mc_df.to_csv(snakemake.output.marginal_costs_csv, index=False)
+         save_network(network, snakemake.output.network, custom_logger=logger)

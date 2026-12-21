@@ -1,0 +1,41 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_dispatch_b
+#PBS -l select=1:ncpus=8:mem=32gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+
+# Dispatch study, Stage B: observed daily gas prices (System Average Price) in place of upstream's
+# annual table (marginal_costs.daily_prices, patch 0011), on upstream's default formulation (LP with
+# ramp limits). Compare with Stage A's Dispatch_<year>_A1_ramp_1h, which differs only in the gas price.
+#
+# Before submitting, on a login node (internet): fetch the SAP workbook once into data/observed/ons/
+#   uv sync && uv run esm-fetch-ons
+# Submit from the repo root, after any job using the model working copy:
+#   qsub -W depend=afterany:<job id> workflows/dispatch_stage_b.pbs
+#   qsub -v DISPATCH_YEARS="2020" workflows/dispatch_stage_b.pbs
+
+export PYPSA_GB_STUDIES=esm-gb
+source "$PBS_O_WORKDIR/workflows/common.sh"
+esm_init pypsa-gb
+
+# The daily price file the scenarios read (data/esm/daily_fuel_prices.csv in the build), from the stored
+# raw workbook: offline, so the job does not depend on the network.
+(cd "$ESM_ROOT" && UV_OFFLINE="${UV_OFFLINE:-1}" uv run --locked esm-fetch-ons --no-fetch \
+	--model-input "$MODEL_WORKDIR/data/esm/daily_fuel_prices.csv")
+cp -p "$MODEL_WORKDIR/data/esm/daily_fuel_prices.source.yaml" "$ESM_RUN_DIR/"
+
+cd "$MODEL_WORKDIR"
+years=(${DISPATCH_YEARS:-2019 2020})
+scenarios=(); targets=()
+for y in "${years[@]}"; do
+	s="Dispatch_${y}_B1_ramp_dailygas_1h"; scenarios+=("$s")
+	targets+=("resources/market/${s}_wholesale.nc" "resources/market/${s}_wholesale_price.csv")
+done
+list=$(IFS=,; echo "${scenarios[*]}")
+echo ">> ${#scenarios[@]} scenarios: $list"
+
+snakemake --config scenario="$list" --cores "$ESM_NCPUS" --show-failed-logs --keep-going -- "${targets[@]}" \
+	|| echo "!! at least one build or solve failed; see above (results of the others are collected)"
+
+for s in "${scenarios[@]}"; do esm_collect_outputs "$s"; done

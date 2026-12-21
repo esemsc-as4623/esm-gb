@@ -152,6 +152,16 @@ templates:
       wholesale:
         temporal_resolution_hours: 3
 
+  # Stage B: observed daily gas price (System Average Price, ONS from National Gas, Open Government
+  # Licence) in place of the annual table (patch 0011). The file is written into the build by
+  # workflows/dispatch_stage_b.pbs (esm-fetch-ons --model-input). Carbon keeps the annual value: no
+  # open daily carbon series. An observed input, not a target (src/esm/observed/ons.py).
+  daily_gas:
+    marginal_costs:
+      daily_prices:
+        enabled: true
+        file: data/esm/daily_fuel_prices.csv
+
 # ──────────────────────────────────────────────────────────────────────────────
 # BASELINE (workflows/baseline.pbs): upstream defaults, no calibration
 # ──────────────────────────────────────────────────────────────────────────────
@@ -273,3 +283,17 @@ Dispatch_2020_A2_uclin_1h:
 Dispatch_2020_A3_ucmilp_1h:
   inherits: [historical_2020, dispatch_study, year_2020_period, arm_uc_milp]
   description: "Dispatch study 2020 (Zonal, Stage 1): MILP unit commitment + ramps, hourly (needs the 1.2.4 commitment patch)"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DISPATCH STUDY, STAGE B (workflows/dispatch_stage_b.pbs)
+# ──────────────────────────────────────────────────────────────────────────────
+# Daily gas prices on upstream's default formulation (A1: LP with ramp limits), compared with
+# Dispatch_<year>_A1_ramp_1h, which differs only in using the annual gas price.
+
+Dispatch_2019_B1_ramp_dailygas_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_ramp, daily_gas]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP with ramp limits, daily gas price, hourly"
+
+Dispatch_2020_B1_ramp_dailygas_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, daily_gas]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, daily gas price, hourly"

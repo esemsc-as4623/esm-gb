@@ -626,10 +626,10 @@ Fix thresholds per use, not one pass mark for everything. Draft values start fro
 ### Phase 0. Audit and fixes before any validation run
 
 Done:
-- Upstream pinned to v2.3.0. Ten patches: thermal efficiencies (0006); solver threads; solver logs and a
+- Upstream pinned to v2.3.0. Eleven patches: thermal efficiencies (0006); solver threads; solver logs and a
   fresh log per solve (0008); the 2020 cutout; two portability fixes; `validation.stage1` as a solve-time
   key (0007); the Zonal interconnector bus mapping (0009); a blank commissioning year taken from the
-  register date (0010).
+  register date (0010); optional daily fuel and carbon prices, `marginal_costs.daily_prices` (0011).
 - PyPSA 1.2.4, matching the translator. Networks are rebuilt on a version change.
 - Leakage matrix as code (`observed_inputs.yaml` + `declare_inputs.py`).
 
@@ -909,6 +909,53 @@ Phase 5.
   & Brown 2021 [V]). Supports §2d's envelope test with small ε.
 - **Losses matter for expansion**: ignoring losses overstates optimal grid expansion by 20% (Neumann et
   al. 2022 [V]). Keep losses on in expansion runs.
+
+## Decisions of 2026-12-21
+
+1. **Operational constraints earn their place only by fidelity.** Ramp limits and unit commitment are not
+   needed for capacity expansion; they stay only if they make the simplified model behave more like the
+   real system, above all at stress. Nothing is patched to make a test pass.
+2. **Stage A, dispatch formulation** (`workflows/dispatch_stage_a.pbs`, scenarios `Dispatch_<year>_<arm>`
+   in `esm-gb.yaml`). Stage 1 only (wholesale, copperplate, rolling day-ahead 24 h + 24 h look-ahead),
+   Zonal, full years 2019 and 2020 for selection; 2021–2024 confirm once, with the choice frozen.
+   - Arms: A0 LP without ramp limits (1 h, 3 h); A1 LP with upstream's ramp limits (1 h, 3 h);
+     A2 linearised unit commitment with ramps (Hua et al. 2017 relaxation). A3 (MILP commitment,
+     `milp_fixed`) runs only if A1/A2 show commitment matters; on PyPSA 1.2.4 it needs a fix in
+     `wholesale_commitment.py` (PyPSA ≥1.1 ramp-limits the first snapshot of a unit that was off), which
+     restores upstream's intent and is a version fix, not a fit.
+   - Held equal across arms: marginal costs from fuel and carbon prices (no same-year empirical
+     calibration, which fits observed MID and already contains start costs); scarcity pricing off (its
+     curve is calibrated on 2024 N2EX, a test year); interconnector flows fixed to observed. Fixed flows
+     flatter every arm's fit equally, so the comparison between arms stays fair; absolute fit is
+     reported with that caveat.
+   - Scored on all hours and on stress hours against ELEXON: gas ramps (P95/P99), gas output on low
+     residual-demand days, coal on/off, pumped-storage cycling, price shape (daily spread, P10–P90,
+     spikes, slope against net demand). The price-setting unit is identified in the model as the interior
+     unit at the margin; for the real system it is inferred from which fleet moves at the margin (FUELHH)
+     and from SRMC bands once daily fuel prices are in (Stage B).
+   - Stress hours: NESO notices (CMN/EMN archive), training-year P95 residual demand, drought windows
+     (`periods.yaml`).
+   - Decision rule, fixed in advance: an arm is adopted if it improves the stress-hour scores in both
+     selection years, with a block-bootstrap confidence interval excluding zero.
+3. **Stage B, daily fuel prices** (`workflows/dispatch_stage_b.pbs`, `Dispatch_<year>_B1_ramp_dailygas_1h`),
+   in parallel with Stage A. Gas: the daily System Average Price (ONS from National Gas Transmission, Open
+   Government Licence, daily from 2018-01-01, `esm-fetch-ons`), fed through patch 0011. Upstream's annual
+   gas table is above the observed mean in every year (2019: 20 vs 12.0 GBP/MWh_th; 2020: 12 vs 8.6;
+   2021: 45 vs 39.0; 2022: 80 vs 71.2), and within-year swings are large (2021: 14–145). Carbon keeps the
+   annual value: daily allowance prices are not open (ICE, EEX); UK ETS auction results (fortnightly, from
+   May 2021) are a candidate. Coal and oil keep the annual value. Compared with A1, which differs only in
+   the gas price. The gas price is an observed input, declared in `observed_inputs.yaml`; no scored
+   metric measures it.
+4. **CP30 without its tuning knobs** (`workflows/cp30_untuned.pbs`, study `esm_cp30`). The 2026-12-20 CP30
+   Stage 1 run is priced mostly by storage (batteries 42% of hours at a mean of 73 GBP/MWh, CCGT 8% at
+   117, consistent with CCGT SRMC), so its distance from CP.32 reflects the battery round trip (0.7) and
+   storage floor (15 GBP/MWh) fitted to CP30, not gas costs. The untuned family drops those, the
+   interconnector hurdle refit, the hydrogen offtake scale, the churn sink and scarcity pricing, and is
+   judged on ES1 energy; its gap to CP30 is the honest measure.
+5. **Day-ahead auction data is a target, not an input.** The auctions clear the day before delivery; the
+   model's Stage 1 is the day-ahead market, so observed auction results would leak the target, and for
+   future years there are none. EPEX and N2EX via Modo Energy (`esm-fetch-modo`) need a subscription that
+   covers those endpoints; validation proceeds without them.
 
 ## Remaining open questions
 
