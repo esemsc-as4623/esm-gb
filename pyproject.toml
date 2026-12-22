@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 prophet = ["prophet>=1.1"]
+plots = ["matplotlib>=3.8"]
 
 [project.scripts]
 esm-fetch-elexon = "esm.observed.elexon:main"
@@ -27,6 +28,7 @@ esm-fetch-ons = "esm.observed.ons:main"
 esm-score = "esm.validation.score:main"
 esm-periods = "esm.periods.pipeline:main"
 esm-compare = "esm.validation.compare:main"
+esm-dispatch-behaviour = "esm.validation.dispatch_behaviour:main"
 esm-tyndp = "esm.references.tyndp:main"
 esm-release = "esm.release:main"
 

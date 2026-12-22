@@ -1,0 +1,82 @@
+generator,carrier,model_MW,jrc_station,jrc_units,jrc_MW,km,eff_net_lhv,efficiency,jrc_source
+Cottam,coal,2000.0,COTPS,"COTPS-1,COTPS-2,COTPS-3,COTPS-4",2008.0,0.5,0.28,0.266,emissions_15_derived
+Saltend *,CCGT,1200.0,SCCL,"SCCL-1,SCCL-2,SCCL-3",1200.0,0.5,0.54,0.486,OEM_derived
+Fellside CHP *,CCGT,155.0,FELL,FELL-1,180.0,123.2,0.43,0.387,OEM_derived
+Aberthaw B,coal,1559.0,ABTHB,"ABTH7,ABTH8,ABTH9",1590.0,0.1,0.3,0.285,emissions_16_derived
+Aberthaw GT,oil,51.0,,,,,,,
+Wilton GT *,CCGT,120.0,,,,,,0.4732,matched_carrier_mean
+Fiddler’s Ferry,coal,1961.0,,,,,,0.3001,matched_carrier_mean
+Fiddler’s Ferry GT,oil,35.0,,,,,,,
+Five Oaks,oil,9.0,,,,,,,
+Knapton,OCGT,42.0,,,,,,,
+Grain CHP *,CCGT,1517.0,GRAIN,"GRAI-6,GRAI-7,GRAI-8",1365.0,109.5,0.53,0.477,OEM_derived
+VPI Immingham *,CCGT,1252.0,,,,,,0.4732,matched_carrier_mean
+Baglan Bay GT,OCGT,32.3,,,,,,,
+Sutton Bridge,CCGT,819.0,SUTB,SUTB-1,819.0,0.0,0.52,0.468,OEM_derived
+Baglan Bay,CCGT,520.0,BAGE,"BAGE-1,BAGE-2",552.0,0.5,0.5501,0.4951,OEM_derived
+Severn Power,CCGT,850.0,SVRP,"SVRP-10,SVRP-20",850.0,99.7,0.54,0.486,OEM_derived
+Peterborough,OCGT,245.0,,,,,,,
+Glanford Brigg,OCGT,99.0,,,,,,,
+Drax - coal units,coal,1320.0,,,,,,0.3001,matched_carrier_mean
+Drax GT,OCGT,75.0,,,,,,,
+Blackburn,CCGT,60.0,,,,,,0.4732,matched_carrier_mean
+Damhead Creek,CCGT,805.0,DAMC,DAMC-1,805.0,3.2,0.54,0.486,OEM_derived
+Rye House,CCGT,715.0,RYHPS,RYHPS-1,715.0,0.1,0.5,0.45,Class_derived
+Shoreham,CCGT,420.0,SHOS,SHOS-1,420.0,1.5,0.5,0.45,Class_derived
+Castleford,CCGT,56.0,,,,,,0.4732,matched_carrier_mean
+Sandbach,CCGT,56.0,,,,,,0.4732,matched_carrier_mean
+Thornhill,CCGT,50.0,,,,,,0.4732,matched_carrier_mean
+West Burton,coal,2000.0,WBUPS,"WBUPS-1,WBUPS-2,WBUPS-3,WBUPS-4",2012.0,0.3,0.35,0.3325,Class_derived
+West Burton GT,OCGT,40.0,,,,,,,
+West Burton CCGT,CCGT,1332.0,WBURB,"WBURB-1,WBURB-2,WBURB-3",1360.0,0.7,0.55,0.495,OEM_derived
+Barkantine Heat & Power *,OCGT,1.0,,,,,,,
+London Heat & Power *,OCGT,9.0,,,,,,,
+South Humber Bank,CCGT,1365.0,SHBA+SHBAB,"SHBA-1,SHBA-2",1390.0,0.1,0.48,0.432,OEM_derived
+Langage,CCGT,905.0,LAGA,LAGA-1,905.0,0.4,0.53,0.477,OEM_derived
+Corby,CCGT,407.0,CORB,CORB-1,401.0,0.1,0.46,0.414,OEM_derived
+Carrington,CCGT,910.0,CARR,"CARR-1,CARR-2",910.0,0.2,0.53,0.477,OEM_derived
+Fellside CHP*,CCGT,155.0,FELL,FELL-1,180.0,123.2,0.43,0.387,OEM_derived
+Rocksavage,CCGT,810.0,ROCK,ROCK-1,830.0,2.7,0.53,0.477,OEM_derived
+Coryton,CCGT,800.0,COSO,COSO-1,800.0,0.3,0.53,0.477,OEM_derived
+Spalding,CCGT,950.0,SPLN,SPLN-1,903.0,0.2,0.52,0.468,OEM_derived
+Marchwood,CCGT,898.0,MRWD,MRWD-1,920.0,0.1,0.54,0.486,OEM_derived
+Cowes,oil,140.0,,,,,,,
+Didcot GT,oil,100.0,DIDCGT,"DIDC01G,DIDC02G,DIDC03G,DIDC04G",100.0,0.7,0.29,0.2755,OEM_derived
+Little Barford GT,oil,17.0,LBAR-G,LBAR-1G,17.0,0.2,0.48,0.456,emissions_16_derived
+Didcot B,CCGT,1450.0,DIDCB,"DIDCB5,DIDCB6",1490.0,0.6,0.54,0.486,OEM_derived
+Great Yarmouth,CCGT,420.0,GYAR,GYAR-1,420.0,0.1,0.52,0.468,OEM_derived
+Little Barford,CCGT,723.0,LBAR,LBAR-1,735.0,0.1,0.5,0.45,emissions_16_derived
+Pembroke,CCGT,2199.0,PEMB,"PEMB-11,PEMB-21,PEMB-31,PEMB-41,PEMB-51",2305.0,0.5,0.53,0.477,OEM_derived
+Staythorpe C,CCGT,1772.0,STAY,"STAY-1,STAY-2,STAY-3,STAY-4",1828.0,0.7,0.53,0.477,OEM_derived
+Seabank,CCGT,1234.0,SEAB,"SEAB-1,SEAB-2",1258.0,2.6,0.54,0.486,OEM_derived
+Wilton GT*,CCGT,120.0,,,,,,0.4732,matched_carrier_mean
+Keadby GT,OCGT,25.0,KEADGT,KEADGT-3,30.0,0.7,0.44,0.396,emissions_16_derived
+Lerwick,oil,67.0,,,,,,,
+Thatcham,oil,9.0,,,,,,,
+Arnish,oil,10.0,,,,,,,
+Barra,oil,2.5,,,,,,,
+Bowmore,oil,6.0,,,,,,,
+Kirkwall,oil,16.0,,,,,,,
+"Loch Carnan, South Uist",oil,11.0,,,,,,,
+Stornoway,oil,23.0,,,,,,,
+Tiree,oil,2.5,,,,,,,
+Burghfield,OCGT,50.0,,,,,,,
+Chickerell,OCGT,50.0,,,,,,,
+Chippenham,OCGT,10.07,,,,,,,
+Peterhead,CCGT,1180.0,PEHE,"PEHE-1,PEHE-2",1840.0,0.1,0.54,0.486,OEM_derived
+Keadby,CCGT,735.0,KEAD,KEAD-1,764.0,0.1,0.52,0.468,OEM_derived
+Medway,CCGT,755.0,MEDP,MEDP-1,700.0,0.3,0.52,0.468,OEM_derived
+Pilkington - Greengate *,OCGT,10.0,,,,,,,
+Indian Queens,oil,140.0,,,,,,,
+Saltend*,CCGT,1200.0,SCCL,"SCCL-1,SCCL-2,SCCL-3",1200.0,0.5,0.54,0.486,OEM_derived
+Ratcliffe,coal,2021.0,RATS,"RATS-1,RATS-2,RATS-3,RATS-4",2020.0,0.5,0.33,0.3135,emissions_16_derived
+Grain GT,OCGT,56.0,,,,,,,
+Grain (OCGT),oil,50.0,,,,,,,
+Ratcliffe GT,oil,34.0,,,,,,,
+Taylor's Lane GT,oil,144.0,,,,,,,
+Cottam Development Centre,CCGT,445.0,CDCL,CDCL-1,440.0,0.7,0.54,0.486,OEM_derived
+Enfield,CCGT,408.0,EECL,EECL-1,408.0,0.1,0.53,0.477,OEM_derived
+Grain CHP*,CCGT,1517.0,GRAIN,"GRAI-6,GRAI-7,GRAI-8",1365.0,109.5,0.53,0.477,OEM_derived
+Killingholme,OCGT,600.0,KILNS,KILNS-1,680.0,0.1,0.48,0.432,OEM_derived
+Connahs Quay,CCGT,1380.0,CNQPS,"CNQPS-1,CNQPS-2,CNQPS-3,CNQPS-4",1500.0,0.9,0.5,0.45,Class_derived
+VPI Immingham*,CCGT,1252.0,,,,,,0.4732,matched_carrier_mean

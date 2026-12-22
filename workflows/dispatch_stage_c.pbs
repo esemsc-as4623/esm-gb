@@ -1,0 +1,40 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_dispatch_c
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+# Dispatch study, Stage C (Zonal, Stage 1 wholesale, rolling day-ahead, full years; overlay/config/studies/esm-gb.yaml):
+#   E1_ramp_jrceff_1h   A1 (LP + ramp limits) with per-unit thermal efficiencies from the JRC Open Power Plants
+#                       Database (config/esm/thermal_unit_efficiency_jrc.csv) instead of one efficiency per carrier
+#   E2_uclin_jrceff_1h  A2 (linearised unit commitment + ramps) with the same efficiencies
+#   A1_ramp_<h>h        A1 at h = 2, 4, 6, 12, 24-hour blocks: the time-step ladder (1 h and 3 h ran in Stage A)
+# Compare with Stage A (workflows/dispatch_stage_a.pbs) using esm-dispatch-behaviour.
+#
+# Submit from the repo root:
+#   qsub workflows/dispatch_stage_c.pbs
+#   qsub -v DISPATCH_YEARS="2020",DISPATCH_ARMS="E1_ramp_jrceff_1h" workflows/dispatch_stage_c.pbs
+
+export PYPSA_GB_STUDIES=esm-gb
+source "$PBS_O_WORKDIR/workflows/common.sh"
+esm_init pypsa-gb
+cd "$MODEL_WORKDIR"
+
+years=(${DISPATCH_YEARS:-2019 2020})
+arms=(${DISPATCH_ARMS:-E1_ramp_jrceff_1h E2_uclin_jrceff_1h A1_ramp_2h A1_ramp_4h A1_ramp_6h A1_ramp_12h A1_ramp_24h})
+scenarios=(); targets=()
+for y in "${years[@]}"; do
+	for a in "${arms[@]}"; do
+		s="Dispatch_${y}_${a}"; scenarios+=("$s")
+		targets+=("resources/market/${s}_wholesale.nc" "resources/market/${s}_wholesale_price.csv")
+	done
+done
+list=$(IFS=,; echo "${scenarios[*]}")
+echo ">> ${#scenarios[@]} scenarios: $list"
+
+# Each Stage 1 solve claims 2 threads (rule solve_wholesale_market), so --cores 16 runs up to 8 at once.
+snakemake --config scenario="$list" --cores "$ESM_NCPUS" --show-failed-logs --keep-going -- "${targets[@]}" \
+	|| echo "!! at least one build or solve failed; see above (results of the others are collected)"
+
+for s in "${scenarios[@]}"; do esm_collect_outputs "$s"; done

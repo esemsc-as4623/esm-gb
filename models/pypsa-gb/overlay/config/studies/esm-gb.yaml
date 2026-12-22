@@ -151,6 +151,36 @@ templates:
     market:
       wholesale:
         temporal_resolution_hours: 3
+  blocks_2h:
+    market:
+      wholesale:
+        temporal_resolution_hours: 2
+  blocks_4h:
+    market:
+      wholesale:
+        temporal_resolution_hours: 4
+        # the look-ahead's default 6-hour blocks are not whole 4-hour blocks: solve it at the block length
+        look_ahead_resolution_hours: 4
+  blocks_6h:
+    market:
+      wholesale:
+        temporal_resolution_hours: 6
+  blocks_12h:
+    market:
+      wholesale:
+        temporal_resolution_hours: 12
+  blocks_24h:
+    market:
+      wholesale:
+        temporal_resolution_hours: 24
+
+  # Per-unit thermal efficiencies from the JRC Open Power Plants Database (net LHV converted to gross CV;
+  # models/pypsa-gb/build_unit_efficiency.py), in place of one efficiency per carrier (CCGT 0.49). Gives
+  # the merit order steps: CCGT 0.39-0.495, coal 0.27-0.33. A published input, fitted to nothing we score.
+  jrc_efficiency:
+    marginal_costs:
+      thermal_efficiency:
+        unit_file: config/esm/thermal_unit_efficiency_jrc.csv
 
   # Stage B: observed daily gas price (System Average Price, ONS from National Gas, Open Government
   # Licence) in place of the annual table (patch 0011). The file is written into the build by
@@ -297,3 +327,65 @@ Dispatch_2019_B1_ramp_dailygas_1h:
 Dispatch_2020_B1_ramp_dailygas_1h:
   inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, daily_gas]
   description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, daily gas price, hourly"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DISPATCH STUDY, STAGE C (workflows/dispatch_stage_c.pbs)
+# ──────────────────────────────────────────────────────────────────────────────
+# E1/E2: A1/A2 with per-unit JRC efficiencies. Ladder: A1 at 2, 4, 6, 12 and 24-hour steps (1 h and
+# 3 h are Stage A's), to find where the time step starts to change system behaviour.
+
+Dispatch_2019_E1_ramp_jrceff_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_ramp, jrc_efficiency]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP with ramp limits, per-unit JRC efficiencies, hourly"
+
+Dispatch_2019_E2_uclin_jrceff_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_uc_linearized, jrc_efficiency]
+  description: "Dispatch study 2019 (Zonal, Stage 1): linearised unit commitment + ramps, per-unit JRC efficiencies, hourly"
+
+Dispatch_2019_A1_ramp_2h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_ramp, blocks_2h]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP with ramp limits, 2-hour blocks"
+
+Dispatch_2019_A1_ramp_4h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_ramp, blocks_4h]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP with ramp limits, 4-hour blocks"
+
+Dispatch_2019_A1_ramp_6h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_ramp, blocks_6h]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP with ramp limits, 6-hour blocks"
+
+Dispatch_2019_A1_ramp_12h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_ramp, blocks_12h]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP with ramp limits, 12-hour blocks"
+
+Dispatch_2019_A1_ramp_24h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_ramp, blocks_24h]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP with ramp limits, 24-hour blocks"
+
+Dispatch_2020_E1_ramp_jrceff_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, jrc_efficiency]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, per-unit JRC efficiencies, hourly"
+
+Dispatch_2020_E2_uclin_jrceff_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_uc_linearized, jrc_efficiency]
+  description: "Dispatch study 2020 (Zonal, Stage 1): linearised unit commitment + ramps, per-unit JRC efficiencies, hourly"
+
+Dispatch_2020_A1_ramp_2h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, blocks_2h]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, 2-hour blocks"
+
+Dispatch_2020_A1_ramp_4h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, blocks_4h]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, 4-hour blocks"
+
+Dispatch_2020_A1_ramp_6h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, blocks_6h]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, 6-hour blocks"
+
+Dispatch_2020_A1_ramp_12h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, blocks_12h]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, 12-hour blocks"
+
+Dispatch_2020_A1_ramp_24h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, blocks_24h]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, 24-hour blocks"

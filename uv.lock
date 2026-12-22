@@ -444,6 +444,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+plots = [
+    { name = "matplotlib" },
+]
 prophet = [
     { name = "prophet" },
 ]
@@ -456,6 +459,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "holidays" },
+    { name = "matplotlib", marker = "extra == 'plots'", specifier = ">=3.8" },
     { name = "netcdf4" },
     { name = "numpy" },
     { name = "openpyxl" },
@@ -467,7 +471,7 @@ requires-dist = [
     { name = "statsmodels", specifier = ">=0.14" },
     { name = "xarray" },
 ]
-provides-extras = ["prophet"]
+provides-extras = ["prophet", "plots"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest" }]
