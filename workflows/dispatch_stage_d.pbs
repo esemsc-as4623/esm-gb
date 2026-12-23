@@ -1,0 +1,46 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_dispatch_d
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+# Dispatch study, Stage D: the formulation kept after Stages A-C (LP without ramp limits, daily gas
+# price, per-unit JRC efficiencies), without (D0) and with (D1) monthly availability caps from ELEXON
+# maximum export limits, and D1 with linearised unit commitment (D2). Score against metered outturn and
+# physical notifications:
+#   esm-dispatch-behaviour runs/<this run> --out ... [--benchmark pn]
+#
+# Before submitting, on a login node (internet): fetch the SAP workbook once into data/observed/ons/
+#   uv sync && uv run esm-fetch-ons
+# Submit from the repo root, after any job using the model working copy:
+#   qsub -W depend=afterany:<job id> workflows/dispatch_stage_d.pbs
+#   qsub -v DISPATCH_YEARS="2020",DISPATCH_ARMS="D0_dailygas_jrceff D1_dailygas_jrceff_mel" workflows/dispatch_stage_d.pbs
+
+export PYPSA_GB_STUDIES=esm-gb
+source "$PBS_O_WORKDIR/workflows/common.sh"
+esm_init pypsa-gb
+
+# The daily price file the scenarios read (data/esm/daily_fuel_prices.csv in the build), from the stored
+# raw workbook: offline, so the job does not depend on the network.
+(cd "$ESM_ROOT" && UV_OFFLINE="${UV_OFFLINE:-1}" uv run --locked esm-fetch-ons --no-fetch \
+	--model-input "$MODEL_WORKDIR/data/esm/daily_fuel_prices.csv")
+cp -p "$MODEL_WORKDIR/data/esm/daily_fuel_prices.source.yaml" "$ESM_RUN_DIR/"
+
+cd "$MODEL_WORKDIR"
+years=(${DISPATCH_YEARS:-2019 2020})
+scenarios=(); targets=()
+arms=(${DISPATCH_ARMS:-D0_dailygas_jrceff D1_dailygas_jrceff_mel D2_uclin_dailygas_jrceff_mel})
+for y in "${years[@]}"; do
+	for a in "${arms[@]}"; do
+		s="Dispatch_${y}_${a}_1h"; scenarios+=("$s")
+		targets+=("resources/market/${s}_wholesale.nc" "resources/market/${s}_wholesale_price.csv")
+	done
+done
+list=$(IFS=,; echo "${scenarios[*]}")
+echo ">> ${#scenarios[@]} scenarios: $list"
+
+snakemake --config scenario="$list" --cores "$ESM_NCPUS" --show-failed-logs --keep-going -- "${targets[@]}" \
+	|| echo "!! at least one build or solve failed; see above (results of the others are collected)"
+
+for s in "${scenarios[@]}"; do esm_collect_outputs "$s"; done

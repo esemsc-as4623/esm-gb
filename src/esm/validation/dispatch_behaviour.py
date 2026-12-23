@@ -43,6 +43,9 @@ ARMS = {
     "B1_ramp_dailygas": "A1 with the daily gas System Average Price instead of the annual gas price",
     "E1_ramp_jrceff": "A1 with per-unit thermal efficiencies (JRC Open Power Plants Database) instead of one per carrier",
     "E2_uclin_jrceff": "A2 with per-unit thermal efficiencies (JRC)",
+    "D0_dailygas_jrceff": "LP without ramp limits (A0), daily gas price and per-unit JRC efficiencies: the formulation kept after Stages A-C",
+    "D1_dailygas_jrceff_mel": "D0 with each gas and coal station capped monthly at its mean declared availability (ELEXON MEL)",
+    "D2_uclin_dailygas_jrceff_mel": "D1 with linearised unit commitment (as A2)",
 }
 COMMON = ("All runs: Zonal network, wholesale stage only, rolling day-ahead (24 h + 24 h look-ahead), full year, "
           "fuel+carbon marginal costs, scarcity pricing off, interconnector flows fixed to observed. "
@@ -61,8 +64,14 @@ def _hourly(s: pd.Series) -> pd.Series:
     return s.resample("h").mean()
 
 
-def observed(years: list[int]) -> pd.DataFrame:
-    """Hourly ELEXON series (UTC, hour start): gas, coal, pumped-storage generation, residual demand, price."""
+def observed(years: list[int], benchmark: str = "outturn") -> pd.DataFrame:
+    """Hourly ELEXON series (UTC, hour start): gas, coal, pumped-storage generation, residual demand, price.
+
+    benchmark "outturn": metered generation (FUELHH), which includes the system operator's balancing actions.
+    benchmark "pn": the sum of the units' physical notifications by fuel, the market's own schedule at gate
+    closure before balancing; the counterpart of an unconstrained market model. Residual demand and price
+    are the same in both.
+    """
     lo, hi = f"{min(years)}-01-01", f"{max(years) + 1}-01-01"
     f = elexon.load_raw("FUELHH")
     f["t"] = pd.to_datetime(f.startTime, utc=True)
@@ -76,6 +85,13 @@ def observed(years: list[int]) -> pd.DataFrame:
     o = pd.DataFrame({"gas": _hourly(f["CCGT"] + f["OCGT"]), "coal": _hourly(f["COAL"].copy()),
                       "ps": _hourly(f["PS"].clip(lower=0)), "price": _hourly(p.copy())})
     o["resid"] = _hourly(d.initialTransmissionSystemDemandOutturn.astype(float)) - _hourly(f["WIND"].copy())
+    if benchmark == "pn":
+        u = elexon.tidy_units("PN")
+        u = u[(u.time >= lo) & (u.time < hi)]
+        w = u.pivot_table(index="time", columns="fuel", values="mw", aggfunc="sum")
+        o["gas"] = _hourly(w["CCGT"] + w["OCGT"])
+        o["coal"] = _hourly(w["COAL"].copy())
+        o["ps"] = _hourly(w["PS"].clip(lower=0))
     return o
 
 
@@ -150,12 +166,16 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("runs", type=Path, nargs="+", help="run directories (runs/<run_id>) holding Dispatch_* outputs")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--benchmark", choices=("outturn", "pn"), default="outturn",
+                    help="observed generation: metered outturn (default) or physical notifications (pre-balancing)")
+    ap.add_argument("--plot-arms", nargs="+", default=["A1_ramp", "A2_uclin", "E1_ramp_jrceff", "D0_dailygas_jrceff"],
+                    help="arms in the timescale and stress figures (hourly runs, at most 4)")
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     runs = find_runs(args.runs)
     if runs.empty:
         raise SystemExit("!! no Dispatch_<year>_<arm>_<h>h outputs found")
-    obs = observed(sorted(runs.year.unique()))
+    obs = observed(sorted(runs.year.unique()), args.benchmark)
     series, rows = {}, []
     for r in runs.itertuples():
         m = model(r.nc, r.price_csv)
@@ -184,16 +204,19 @@ def main(argv: list[str] | None = None) -> None:
         f.write("| Scenario | Run directory | What it does |\n|---|---|---|\n")
         for r in runs.sort_values("scenario").itertuples():
             f.write(f"| {r.scenario} | {r.run} | {describe(r.arm, r.dt)} |\n")
-        f.write(f"\n{COMMON}\n\nObserved: ELEXON FUELHH (CCGT+OCGT, COAL, PS generation), DEMAND (transmission "
-                f"demand), MID (APXMIDP), hourly means, UTC.\n")
+        gen = ("FUELHH metered generation (CCGT+OCGT, COAL, PS)" if args.benchmark == "outturn" else
+               "physical notifications summed by fuel (CCGT+OCGT, COAL, PS; pre-balancing market schedule)")
+        f.write(f"\n{COMMON}\n\nObserved: ELEXON {gen}, DEMAND (transmission demand), MID (APXMIDP), "
+                f"hourly means, UTC.\n")
     try:
-        plots(table, pd.DataFrame(ladder), series, obs, args.out)
+        plots(table, pd.DataFrame(ladder), series, obs, args.out, args.plot_arms)
     except ImportError:
         print("   (matplotlib not installed: tables only; uv run --extra plots ...)")
     print(f">> {args.out}")
 
 
-def plots(table: pd.DataFrame, ladder: pd.DataFrame, series: dict, obs: pd.DataFrame, out: Path) -> None:
+def plots(table: pd.DataFrame, ladder: pd.DataFrame, series: dict, obs: pd.DataFrame, out: Path,
+          plot_arms: list[str]) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -204,7 +227,7 @@ def plots(table: pd.DataFrame, ladder: pd.DataFrame, series: dict, obs: pd.DataF
                          "ytick.color": ink2, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
                          "grid.color": grid, "grid.linewidth": 0.8, "axes.titleweight": "bold", "legend.frameon": False})
     hourly = table[table.dt_h.eq(1)]
-    arms = [a for a in ("A1_ramp", "A2_uclin", "E1_ramp_jrceff", "E2_uclin_jrceff") if a in set(hourly.arm)]
+    arms = [a for a in plot_arms if a in set(hourly.arm)][:4]
     foot = lambda used: "  ".join(f"{a}: {ARMS[a]}." for a in used) + "\n" + COMMON  # noqa: E731
 
     # 1. timescales: SD % and r, per arm, per year

@@ -28,6 +28,15 @@ Datasets (all checked against the live API on 2026-12-17; no API key needed):
               ITSDO stream endpoints return 404)
     MID       market index price and volume per data provider (APXMIDP, N2EXMIDP), half-hourly
     SYSPRICE  system buy/sell prices and imbalance volumes (DISEBSP), one request per settlement day
+    PN        physical notifications per BM unit: each unit's own schedule at gate closure, before the
+              system operator's balancing actions (MW at the start and end of each segment)
+    MELS      maximum export limits per BM unit: declared available capacity, with each revision
+              (notificationTime); the latest notification for a period is the one in force
+    PN and MELS are fetched for the units in UNIT_FUELS only (bmUnit filter, 40 units a request): the
+    units of those fuels in the current BM unit register (reference/bmunits/all, stored as
+    <version>/REF_BMU/) plus the GB thermal units of the JRC Open Power Plants Database (2018), which
+    keeps units closed since (Cottam, Aberthaw B, Fiddler's Ferry). The list is frozen per version in
+    <dataset>/units.json so a resumed fetch asks for the same batches.
 
 Notes: AGWS accepts at most 7 days per request and DEMAND at most 28; for AGWS a 400 on a
 clock-change range is retried day by day with settlementPeriodTo 50, 48, 46.
@@ -74,6 +83,7 @@ class Dataset:
     max_days: int                               # max days per request
     description: str
     per_day_fallback: bool = False              # on 400, retry one day at a time (AGWS)
+    per_unit: bool = False                      # bmUnit-filtered, batched over UNIT_FUELS' units
 
 
 def _iso(d: date) -> str:
@@ -105,7 +115,18 @@ DATASETS: dict[str, Dataset] = {d.name: d for d in [
     Dataset("SYSPRICE", "/balancing/settlement/system-prices/{day}",
             lambda a, b: {"format": "json"},
             1, "System buy/sell prices (DISEBSP), per settlement day"),
+    Dataset("PN", "/datasets/PN/stream",
+            lambda a, b: {"from": _z(a), "to": _z(b + timedelta(days=1))},
+            7, "Physical notifications per BM unit (UNIT_FUELS units)", per_unit=True),
+    Dataset("MELS", "/datasets/MELS/stream",
+            lambda a, b: {"from": _z(a), "to": _z(b + timedelta(days=1))},
+            7, "Maximum export limits per BM unit (UNIT_FUELS units)", per_unit=True),
 ]}
+
+# Fuels whose BM units PN and MELS are fetched for (ELEXON fuel types).
+UNIT_FUELS = ("CCGT", "OCGT", "COAL", "OIL", "NUCLEAR", "BIOMASS", "PS", "NPSHYD")
+UNIT_BATCH = 40
+JRC_FUEL = {"Fossil Gas": "CCGT", "Fossil Hard coal": "COAL", "Fossil Oil": "OIL"}
 
 
 def chunks(start: date, end: date, max_days: int) -> Iterator[tuple[date, date]]:
@@ -156,7 +177,7 @@ class Fetcher:
         raise RuntimeError("unreachable")
 
     def _store(self, ds: Dataset, d0: date, d1: date, status: int, body: bytes, url: str,
-               params: dict, tag: str = "") -> int:
+               params: dict, tag: str = "", batch: int | None = None) -> int:
         out = self.dir / ds.name
         out.mkdir(parents=True, exist_ok=True)
         records = _records(json.loads(body)) if status == 200 else []
@@ -171,12 +192,14 @@ class Fetcher:
             "sha256": hashlib.sha256(body).hexdigest(), "bytes": len(body),
             "retrieved": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
+        if batch is not None:
+            entry["batch"] = batch
         with open(out / "manifest.jsonl", "a") as f:
             f.write(json.dumps(entry) + "\n")
         return len(records)
 
-    def done(self, ds: Dataset) -> set[tuple[str, str]]:
-        """Chunks already fetched successfully (from the manifest)."""
+    def done(self, ds: Dataset) -> set[tuple]:
+        """Chunks (and unit batches) already fetched successfully (from the manifest)."""
         m = self.dir / ds.name / "manifest.jsonl"
         if not m.exists():
             return set()
@@ -184,10 +207,48 @@ class Fetcher:
         for line in m.read_text().splitlines():
             e = json.loads(line)
             if e["status"] == 200 and (self.dir / ds.name / e["file"]).exists():
-                ok.add((e["from"], e["to"]))
+                ok.add((e["from"], e["to"]) + ((e["batch"],) if "batch" in e else ()))
         return ok
 
+    def units(self, ds: Dataset) -> list[str]:
+        """The BM units of UNIT_FUELS, frozen in <dataset>/units.json on first use."""
+        frozen = self.dir / ds.name / "units.json"
+        if frozen.exists():
+            return json.loads(frozen.read_text())
+        ref = self.dir / "REF_BMU" / "bmunits_all.json.gz"
+        if not ref.exists():
+            status, body, url = self.request("/reference/bmunits/all", {})
+            if status != 200:
+                raise RuntimeError(f"BM unit register: HTTP {status}")
+            ref.parent.mkdir(parents=True, exist_ok=True)
+            with gzip.open(ref, "wb") as f:
+                f.write(body)
+        units = set(bmu_fuels(self.version).loc[lambda m: m.fuel.isin(UNIT_FUELS)].index)
+        frozen.parent.mkdir(parents=True, exist_ok=True)
+        frozen.write_text(json.dumps(sorted(units)))
+        return sorted(units)
+
+    def fetch_units(self, ds: Dataset, start: date, end: date) -> None:
+        units = self.units(ds)
+        batches = [units[i:i + UNIT_BATCH] for i in range(0, len(units), UNIT_BATCH)]
+        have = self.done(ds)
+        todo = [(c, k) for c in chunks(start, end, ds.max_days) for k in range(len(batches))
+                if (str(c[0]), str(c[1]), k) not in have]
+        print(f">> {ds.name}: {len(units)} units in {len(batches)} batches, {len(todo)} requests to make")
+        for i, ((d0, d1), k) in enumerate(todo, 1):
+            params = {**ds.params(d0, d1), "bmUnit": batches[k]}
+            status, body, url = self.request(ds.path, params)
+            n = self._store(ds, d0, d1, status, body, url, {**params, "bmUnit": f"batch {k}"},
+                            tag=f"_b{k:02d}" + ("" if status == 200 else f".http{status}"), batch=k)
+            if status == 200:
+                if i % 20 == 0 or i == len(todo):
+                    print(f"   [{i}/{len(todo)}] {d0}..{d1} batch {k}: {n} records", flush=True)
+            else:
+                print(f"!! [{i}/{len(todo)}] {d0}..{d1} batch {k}: HTTP {status}: {body[:200]!r}", file=sys.stderr)
+
     def fetch(self, ds: Dataset, start: date, end: date) -> None:
+        if ds.per_unit:
+            return self.fetch_units(ds, start, end)
         have = self.done(ds)
         todo = [c for c in chunks(start, end, ds.max_days) if (str(c[0]), str(c[1])) not in have]
         print(f">> {ds.name}: {len(todo)} requests to make ({len(have)} chunks already here)")
@@ -275,6 +336,11 @@ def load_raw(dataset: str, version: str | None = None) -> pd.DataFrame:
     if not frames:
         raise FileNotFoundError(f"No records for {dataset} in {d}")
     df = pd.concat(frames, ignore_index=True)
+    if dataset in ("PN", "MELS"):
+        df["timeFrom"] = pd.to_datetime(df["timeFrom"], utc=True)
+        df["timeTo"] = pd.to_datetime(df["timeTo"], utc=True)
+        key = ["nationalGridBmUnit", "timeFrom", "timeTo"] + (["notificationTime"] if dataset == "MELS" else [])
+        return df.drop_duplicates(key, keep="last").sort_values(key).reset_index(drop=True)
     df["startTime"] = pd.to_datetime(df["startTime"], utc=True)
     key = {"FUELHH": ["startTime", "fuelType"], "FUELINST": ["startTime", "fuelType"],
            "AGWS": ["startTime", "psrType"], "DEMAND": ["startTime"],
@@ -338,6 +404,69 @@ def tidy_price(version: str | None = None, provider: str = "APXMIDP") -> pd.Data
     return pd.DataFrame({"time": raw.startTime, "quantity": "price", "carrier": "wholesale",
                          "region": "GB", "value": raw.price.astype(float), "unit": "GBP/MWh",
                          "resolution": "PT30M", "source": f"{SOURCE_ID}/MID/{provider}"})
+
+
+def bmu_fuels(version: str | None = None) -> pd.DataFrame:
+    """BM unit (national grid id) -> ELEXON fuel type: the stored register, then JRC's GB thermal units.
+
+    JRC (2018) fills units the current register no longer lists; its gas units below 40% net efficiency
+    are taken as OCGT. Index: nationalGridBmUnit; columns fuel, source.
+    """
+    version = version or latest_version()
+    rows = {}
+    ref = source_dir(version) / "REF_BMU" / "bmunits_all.json.gz"
+    if ref.exists():
+        with gzip.open(ref) as f:
+            for u in json.load(f):
+                if u.get("fuelType") and u.get("nationalGridBmUnit"):
+                    rows[u["nationalGridBmUnit"]] = (u["fuelType"], "elexon_register")
+    jrc = data_dir() / "reference" / "jrc_ppdb" / "1.0" / "JRC-PPDB-OPEN.ver1.0.zip"
+    if jrc.exists():
+        import io
+        import zipfile
+
+        with zipfile.ZipFile(jrc) as z:
+            u = pd.read_csv(io.BytesIO(z.read("JRC_OPEN_UNITS.csv")))
+            p = pd.read_csv(io.BytesIO(z.read("JRC_OPEN_PERFORMANCE.csv")))
+        j = u.merge(p, on=["eic_p", "eic_g"], how="left")
+        j = j[j.country.eq("United Kingdom") & j.type_g.isin(JRC_FUEL) & ~j.name_g.astype(str).str.contains(" ")]
+        for r in j.itertuples():
+            fuel = JRC_FUEL[r.type_g]
+            if fuel == "CCGT" and pd.notna(r.eff) and r.eff < 0.40:
+                fuel = "OCGT"
+            rows.setdefault(str(r.name_g), (fuel, "jrc_ppdb_2018"))
+    return pd.DataFrame.from_dict(rows, orient="index", columns=["fuel", "source"]).rename_axis("nationalGridBmUnit")
+
+
+def _segment_mean(df: pd.DataFrame) -> pd.DataFrame:
+    """Per BM unit and half-hour, the time-weighted mean MW of its linear segments."""
+    hrs = (df.timeTo - df.timeFrom).dt.total_seconds() / 3600.0
+    df = df.assign(mwh=(df.levelFrom.astype(float) + df.levelTo.astype(float)) / 2 * hrs, hrs=hrs,
+                   time=df.timeFrom.dt.floor("30min"))
+    g = df.groupby(["nationalGridBmUnit", "time"])[["mwh", "hrs"]].sum()
+    return (g.mwh / g.hrs).rename("mw").reset_index()        # time-weighted mean over the covered minutes
+
+
+def tidy_units(dataset: str, version: str | None = None) -> pd.DataFrame:
+    """PN or MELS as MW per BM unit and half-hour (time-weighted over each half-hour's segments), with fuel."""
+    raw = load_raw(dataset, version)
+    if dataset == "MELS":
+        # A redeclaration splits a period into segments from the old and new notifications (in force, not
+        # overlapping); where two notifications give the same segment, the later one is in force.
+        raw = raw.sort_values("notificationTime").drop_duplicates(["nationalGridBmUnit", "timeFrom"], keep="last")
+    out = _segment_mean(raw)
+    fuels = bmu_fuels(version).fuel
+    out["fuel"] = out.nationalGridBmUnit.map(fuels)
+    return out
+
+
+def tidy_pn_by_fuel(version: str | None = None) -> pd.DataFrame:
+    """Physical notifications summed by fuel: the market's own schedule, before balancing actions."""
+    u = tidy_units("PN", version)
+    g = u.groupby(["time", "fuel"]).mw.sum().reset_index()
+    return pd.DataFrame({"time": g.time, "quantity": "generation_pn",
+                         "carrier": g.fuel.map(FUEL_TO_CARRIER).fillna(g.fuel.str.lower()), "region": "GB",
+                         "value": g.mw, "unit": "MW", "resolution": "PT30M", "source": f"{SOURCE_ID}/PN"})
 
 
 # --------------------------------------------------------------------------------------------

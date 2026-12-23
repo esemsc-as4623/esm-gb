@@ -192,6 +192,17 @@ templates:
         enabled: true
         file: data/esm/daily_fuel_prices.csv
 
+  # Stage D: declared availability. Each gas and coal station is capped, month by month, at the mean of
+  # its ELEXON maximum export limits (MEL) over the model's capacity, through upstream's station-month
+  # input (no patch). Removes outages, derates and closures from the model-against-observed gap. Built by
+  # models/pypsa-gb/build_mel_availability.py; an observed input of the solve year, declared in
+  # observed_inputs.yaml. Read as a cap: MEL is declared, not audited.
+  mel_availability:
+    thermal:
+      availability_factors:
+        enabled: true
+        generator_monthly_file: config/esm/thermal_monthly_availability_mel.csv
+
 # ──────────────────────────────────────────────────────────────────────────────
 # BASELINE (workflows/baseline.pbs): upstream defaults, no calibration
 # ──────────────────────────────────────────────────────────────────────────────
@@ -389,3 +400,37 @@ Dispatch_2020_A1_ramp_12h:
 Dispatch_2020_A1_ramp_24h:
   inherits: [historical_2020, dispatch_study, year_2020_period, arm_ramp, blocks_24h]
   description: "Dispatch study 2020 (Zonal, Stage 1): LP with ramp limits, 24-hour blocks"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DISPATCH STUDY, STAGE D (workflows/dispatch_stage_d.pbs)
+# ──────────────────────────────────────────────────────────────────────────────
+# The kept formulation after Stages A-C: plain LP (ramp limits and linearised commitment dropped),
+# daily gas price, per-unit JRC efficiencies. D1 adds MEL availability caps; D0 against D1 isolates
+# them. D2 is D1 with linearised unit commitment: scored against physical notifications, A2's
+# commitment brought within-day gas variability from 110% to 101-102% of the market's own schedule,
+# so commitment is re-tested on the cleaner benchmark before it is dropped. All are scored against
+# metered outturn and against physical notifications (esm-dispatch-behaviour --benchmark pn).
+
+Dispatch_2019_D0_dailygas_jrceff_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_noramp, daily_gas, jrc_efficiency]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP, daily gas price, per-unit JRC efficiencies, hourly"
+
+Dispatch_2019_D1_dailygas_jrceff_mel_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability]
+  description: "Dispatch study 2019 (Zonal, Stage 1): LP, daily gas price, JRC efficiencies, MEL availability caps, hourly"
+
+Dispatch_2020_D0_dailygas_jrceff_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP, daily gas price, per-unit JRC efficiencies, hourly"
+
+Dispatch_2020_D1_dailygas_jrceff_mel_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability]
+  description: "Dispatch study 2020 (Zonal, Stage 1): LP, daily gas price, JRC efficiencies, MEL availability caps, hourly"
+
+Dispatch_2019_D2_uclin_dailygas_jrceff_mel_1h:
+  inherits: [historical_2019, dispatch_study, year_2019_period, arm_uc_linearized, daily_gas, jrc_efficiency, mel_availability]
+  description: "Dispatch study 2019 (Zonal, Stage 1): linearised unit commitment, daily gas price, JRC efficiencies, MEL availability caps, hourly"
+
+Dispatch_2020_D2_uclin_dailygas_jrceff_mel_1h:
+  inherits: [historical_2020, dispatch_study, year_2020_period, arm_uc_linearized, daily_gas, jrc_efficiency, mel_availability]
+  description: "Dispatch study 2020 (Zonal, Stage 1): linearised unit commitment, daily gas price, JRC efficiencies, MEL availability caps, hourly"

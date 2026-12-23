@@ -46,6 +46,12 @@ rules:
     how: direct
     source: ons:SAP_GAS
     why: daily gas System Average Price fed into thermal marginal costs (patch 0011, apply_daily_prices); an input, no scored metric is a gas price
+  - key: availability/thermal
+    when: {thermal.availability_factors.generator_monthly_file: config/esm/thermal_monthly_availability_mel.csv}
+    period: solve
+    how: direct
+    source: elexon_bmrs:MELS
+    why: gas and coal stations capped monthly at mean declared MEL / capacity (models/pypsa-gb/build_mel_availability.py); declared availability, not output, so no generation metric is pinned, but stress-hour gas peaks are bounded by it
   - key: price/wholesale
     when: {historical: true, marginal_costs.empirical_calibration.enabled: true}
     period: solve+-9d
