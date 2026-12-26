@@ -313,17 +313,21 @@ def _records(payload) -> list:
 # Load (raw -> records) and tidy (records -> canonical long table)
 # --------------------------------------------------------------------------------------------
 
-def latest_version() -> str:
+def latest_version(dataset: str | None = None) -> str:
+    """The newest version folder; with ``dataset``, the newest one whose manifest holds that dataset
+    (a later fetch of some datasets does not hide the others)."""
     base = data_dir() / "observed" / SOURCE_ID
     versions = sorted(p.name for p in base.iterdir() if p.is_dir()) if base.exists() else []
+    if dataset:
+        versions = [v for v in versions if (base / v / dataset / "manifest.jsonl").exists()]
     if not versions:
-        raise FileNotFoundError(f"No ELEXON data under {base}; run esm-fetch-elexon first")
+        raise FileNotFoundError(f"No ELEXON {dataset or 'data'} under {base}; run esm-fetch-elexon first")
     return versions[-1]
 
 
 def load_raw(dataset: str, version: str | None = None) -> pd.DataFrame:
     """All records of a dataset as returned by the API, de-duplicated (latest publish wins)."""
-    version = version or latest_version()
+    version = version or latest_version(dataset)
     d = source_dir(version) / dataset
     frames = []
     for f in sorted(d.glob("*.json.gz")):
