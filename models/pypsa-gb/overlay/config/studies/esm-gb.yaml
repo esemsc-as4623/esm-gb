@@ -203,6 +203,87 @@ templates:
         enabled: true
         generator_monthly_file: config/esm/thermal_monthly_availability_mel.csv
 
+  # ── Network study (workflows/network_zonal.pbs) ──
+  # Question: with the kept dispatch formulation (Stage D1), how much of the observed congestion,
+  # curtailment and redispatch does a network-constrained Zonal model reproduce, and which rung
+  # earns its place? Two-stage market: Stage 1 copperplate day-ahead (as D1), then the balancing
+  # mechanism on the zonal network. Scored on volumes (curtailment, redispatch by zone and fuel,
+  # boundary flows), not costs: no bid-offer ladders (price_ladders stay off, upstream default).
+  #   - embedded wind: upstream's validation template turns wind_overlap_exclusion on (small REPD
+  #     sites left to ESPENI's embedded wind, placed where those sites are); dispatch_study left it
+  #     off, which counts embedded onshore wind twice (about +11 TWh in England and Wales in 2020).
+  #   - embedded generation is held at its Stage 1 output in the balancing mechanism: it had no BM
+  #     units in 2020 (as upstream's validation template).
+  network_study:
+    network_model: Zonal
+    market:
+      enabled: true
+      wholesale_only: false
+      wholesale:
+        mode: rolling_day_ahead
+        scarcity_pricing:
+          enabled: false
+      balancing:
+        mode: rolling
+        window_hours: 24
+        participation:
+          generators:
+            min_p_nom_mw: 1.0
+            exclude_carriers: [load_shedding, embedded_solar, embedded_wind]
+            hold_carriers: [embedded_solar, embedded_wind]
+    marginal_costs:
+      nuclear_mc: 10.0
+      empirical_calibration:
+        enabled: false
+      biofuel_subsidy:
+        enabled: true
+    support:
+      labels:
+        enabled: true
+      dispatch_costs:
+        enabled: true
+    renewables:
+      embedded:
+        wind_overlap_exclusion:
+          enabled: true
+
+  # Rung N1: the 2019-2020 zonal topology (patch 0012, network.zonal.links_file). Upstream's links.csv
+  # carries the Eastern HVDC links (Z7-Z2 6 GW, Z9-Z3 8 GW; EGL1/EGL2 now target 2029) and lacks the
+  # Western HVDC Link (Hunterston-Deeside, 2.25 GW), so B6 shows 22 GW against NESO's 4.2-5.1 GW.
+  zonal_links_2020:
+    network:
+      zonal:
+        links_file: config/esm/zonal_links_2020.csv
+
+  # Rungs N2q / N2h: NESO day-ahead limits on the B6 (SCOTEX) and SSE-SP cuts, as one aggregate
+  # constraint per boundary (upstream's aggregate_boundary, links only; config/esm/zonal_neso_boundary_mapping.yaml).
+  # N2q holds each limit at its quarterly median (models/pypsa-gb/build_boundary_limits.py): the seasonal
+  # level without the day's outages. N2h takes the half-hourly limits, which NESO sets knowing the
+  # day's outages: an upper bound on what the network rung can do, partly read from the outcome.
+  # Both are observed inputs of the solve year (observed_inputs.yaml). Data start 2019-10: 2020 only.
+  boundaries_quarterly:
+    network:
+      transmission:
+        outage_schedule:
+          enabled: true
+          source: neso
+          neso:
+            boundary_mapping: config/esm/zonal_neso_boundary_mapping.yaml
+            committed_cache: config/esm/neso_limits_quarterly_median.csv.gz
+            cache_dir: resources/neso_cache_quarterly
+            constraint_mode: aggregate_boundary
+            boundary_include: [SCOTEX, SSE-SP]
+  boundaries_halfhourly:
+    network:
+      transmission:
+        outage_schedule:
+          enabled: true
+          source: neso
+          neso:
+            boundary_mapping: config/esm/zonal_neso_boundary_mapping.yaml
+            constraint_mode: aggregate_boundary
+            boundary_include: [SCOTEX, SSE-SP]
+
 # ──────────────────────────────────────────────────────────────────────────────
 # BASELINE (workflows/baseline.pbs): upstream defaults, no calibration
 # ──────────────────────────────────────────────────────────────────────────────
@@ -434,3 +515,28 @@ Dispatch_2019_D2_uclin_dailygas_jrceff_mel_1h:
 Dispatch_2020_D2_uclin_dailygas_jrceff_mel_1h:
   inherits: [historical_2020, dispatch_study, year_2020_period, arm_uc_linearized, daily_gas, jrc_efficiency, mel_availability]
   description: "Dispatch study 2020 (Zonal, Stage 1): linearised unit commitment, daily gas price, JRC efficiencies, MEL availability caps, hourly"
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# NETWORK STUDY (workflows/network_zonal.pbs)
+# ──────────────────────────────────────────────────────────────────────────────
+# Each rung adds one thing to the one before, on the kept formulation (D1). Scored with metered
+# outturn (redispatch = outturn - PN by zone and fuel), wind curtailment from BOALF acceptances (PN -
+# accepted level), and NESO boundary flows. N0 against N1 isolates the topology, N1 against N2q the
+# boundary limits, N2q against N2h the day-to-day outage detail.
+
+Network_2020_N0_placeholder_1h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability]
+  description: "Network study 2020 (Zonal, two-stage): upstream zonal links, no boundary limits"
+
+Network_2020_N1_links2020_1h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020]
+  description: "Network study 2020 (Zonal, two-stage): 2020 zonal topology (Western HVDC in, Eastern HVDC out)"
+
+Network_2020_N2q_links2020_neso_quarterly_1h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly]
+  description: "Network study 2020 (Zonal, two-stage): 2020 topology, B6 and SSE-SP limits at quarterly medians"
+
+Network_2020_N2h_links2020_neso_halfhourly_1h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_halfhourly]
+  description: "Network study 2020 (Zonal, two-stage): 2020 topology, B6 and SSE-SP half-hourly day-ahead limits"

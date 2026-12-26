@@ -100,6 +100,18 @@ rules:
     how: direct
     source: neso:day_ahead_constraint_flows_limits
     why: NESO day-ahead boundary limits enforced as constraints (solve_network.py:903-1181)
+  - key: curtailment/*
+    when: {network.transmission.outage_schedule.neso.committed_cache: config/esm/neso_limits_quarterly_median.csv.gz}
+    period: solve
+    how: fitted
+    source: neso:day_ahead_constraint_flows_limits (quarterly median, models/pypsa-gb/build_boundary_limits.py)
+    why: boundary limits held at the solve year's quarterly medians bound curtailment and redispatch; the day's outages are left out
+  - key: curtailment/*
+    when: {network.transmission.outage_schedule.enabled: true, network.transmission.outage_schedule.neso.committed_cache: data/network/neso_day_ahead_constraint_limits.csv.gz}
+    period: solve
+    how: direct
+    source: neso:day_ahead_constraint_flows_limits
+    why: half-hourly limits are set knowing the day's outages; curtailment and redispatch are partly read from them
   - key: bm/*
     when: {market.enabled: true}
     period: solve+-14d

@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 23:04:08 +0000
+Subject: [PATCH] Zonal network: the links file can be set per scenario
+ (network.zonal.links_file)
+
+The zonal topology depends on the year (HVDC links commissioned or not), so a historical scenario
+may name its own inter-zone links file; the default stays data/network/zonal/links.csv.
+---
+ rules/network_build.smk                | 13 +++++++++++--
+ scripts/network_build/build_network.py | 14 +++++++++-----
+ 2 files changed, 20 insertions(+), 7 deletions(-)
+
+diff --git a/rules/network_build.smk b/rules/network_build.smk
+index aaaa32d..402d920 100644
+--- a/rules/network_build.smk
++++ b/rules/network_build.smk
+@@ -225,6 +225,14 @@ def _get_etys_year(scenario):
+     return _sc_defs.get(scenario, {}).get("network", {}).get("etys", {}).get("year", 2023)
+ 
+ 
++def get_zonal_links_file(scenario):
++    """Inter-zone links file of a Zonal scenario: network.zonal.links_file, default the upstream zonal/links.csv.
++    The zonal topology depends on the year (HVDC links commissioned or not), so a historical scenario may name
++    its own file."""
++    return (_sc_defs.get(scenario, {}).get("network", {}).get("zonal", {}) or {}).get(
++        "links_file", f"{data_path}/network/zonal/links.csv")
++
++
+ def get_network_inputs(scenario):
+     """
+     Return appropriate input data files based on scenario's network model.
+@@ -254,7 +262,7 @@ def get_network_inputs(scenario):
+     elif network_model == "Zonal":
+         base_inputs.extend([
+             f"{data_path}/network/zonal/buses.csv",
+-            f"{data_path}/network/zonal/links.csv"
++            get_zonal_links_file(scenario)
+         ])
+ 
+     return base_inputs
+@@ -509,7 +517,8 @@ rule build_zonal_base_network:
+         network=f"{resources_path}/network/{{scenario}}_network.nc"
+     params:
+         network_model=lambda wildcards: [get_network_model(wildcards.scenario)],
+-        scenario=lambda wildcards: wildcards.scenario
++        scenario=lambda wildcards: wildcards.scenario,
++        links_file=lambda wildcards: get_zonal_links_file(wildcards.scenario)
+     conda:
+         "../envs/pypsa-gb.yaml"
+     log:
+diff --git a/scripts/network_build/build_network.py b/scripts/network_build/build_network.py
+index 9d1930f..fb94b54 100644
+--- a/scripts/network_build/build_network.py
++++ b/scripts/network_build/build_network.py
+@@ -86,7 +86,7 @@ def build_reduced_network(logger=None):
+     
+     return network
+ 
+-def build_zonal_network(logger=None):
++def build_zonal_network(logger=None, links_file=None):
+     """
+     Build network using the Zonal network model.
+     Based on zonal data using links instead of lines.
+@@ -108,7 +108,8 @@ def build_zonal_network(logger=None):
+     log_dataframe_info(df_buses, logger, "Zones data")
+     
+     # Load links
+-    links_file = Path("data/network/zonal/links.csv")
++    # network.zonal.links_file (rules/network_build.smk): the zonal topology depends on the year
++    links_file = Path(links_file or "data/network/zonal/links.csv")
+     if not links_file.exists():
+         raise FileNotFoundError(f"Links file not found: {links_file}")
+     
+@@ -179,7 +180,7 @@ NETWORK_BUILDERS = {
+     'Zonal': build_zonal_network
+ }
+ 
+-def build_network_by_type(network_model: str, logger=None):
++def build_network_by_type(network_model: str, logger=None, **kwargs):
+     """
+     Build network based on the specified model type.
+     
+@@ -204,7 +205,7 @@ def build_network_by_type(network_model: str, logger=None):
+     
+     logger.info(f"Building network using {network_model} model")
+     builder_func = NETWORK_BUILDERS[network_model]
+-    network = builder_func(logger)
++    network = builder_func(logger, **kwargs)
+     
+     # Set version metadata to prevent compatibility warnings. Branch units are
+     # PyPSA-native for Reduced (converted) and trivially for Zonal (links only).
+@@ -227,7 +228,10 @@ if __name__ == "__main__":
+     
+     try:
+         # Build the network using flexible system (Reduced/Zonal)
+-        network = build_network_by_type(network_model, logger)
++        kwargs = {}
++        if network_model == "Zonal" and getattr(snakemake.params, "links_file", None):
++            kwargs["links_file"] = snakemake.params.links_file
++        network = build_network_by_type(network_model, logger, **kwargs)
+         
+         # Export network
+         logger.info(f"Exporting network to {snakemake.output[0]}")

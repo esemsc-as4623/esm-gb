@@ -1,0 +1,24 @@
+# NESO day-ahead constraint groups on the Zonal network (esm-gb; read by upstream's aggregate_boundary
+# constraint, scripts/solve/solve_network.py, through network.transmission.outage_schedule.neso.boundary_mapping).
+#
+# Zones of the cut ends from the GSP zone table (data/network/zonal/zone_definitions.csv) and the zone
+# polygons: Eccles, Moffat -> Z6; Stella West, Harker -> Z7; Hunterston, Kincardine -> Z5; Errochty,
+# Tealing -> Z3; Crossaig (Argyll, SSE side) -> Z4, which joins the grid only through Z3.
+# Positive flow is north to south, the NESO convention. A link's p0 is positive from bus0 to bus1.
+# Only the two Scottish boundaries for now: they carry about 95% of wind turned down (NESO FOI/25/101).
+# The England and Wales groups (SSHARN, ESTEX, SEIMP, SWALEX) do not follow zone borders and are not mapped.
+boundaries:
+  SCOTEX:
+    description: "B6 Scotland-England: the AC cut Z6|Z7 and the Western HVDC Link (Z5 -> Z9)"
+    links:
+      - {name: Z7-Z6, sign: -1}    # bus0 Z7 (England): Scotland->England is negative p0
+      - {name: WHVDC, sign: 1}     # bus0 Z5 (Scotland)
+      # Eastern HVDC links, once built, cross here too (Z7-Z2, Z9-Z3 in the upstream links.csv)
+      - {name: Z7-Z2, sign: -1}
+      - {name: Z9-Z3, sign: -1}
+  SSE-SP:
+    description: "SSE-SP (B4 area): Z3 (with Z1_*, Z2, Z4 behind it) to Z5"
+    links:
+      - {name: Z5-Z3, sign: -1}    # bus0 Z5 (south)
+      - {name: Z7-Z2, sign: -1}
+      - {name: Z9-Z3, sign: -1}

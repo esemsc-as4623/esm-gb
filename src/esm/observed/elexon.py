@@ -83,7 +83,9 @@ class Dataset:
     max_days: int                               # max days per request
     description: str
     per_day_fallback: bool = False              # on 400, retry one day at a time (AGWS)
-    per_unit: bool = False                      # bmUnit-filtered, batched over UNIT_FUELS' units
+    per_unit: bool = False                      # bmUnit-filtered, batched over the units of unit_fuels
+    unit_fuels: tuple = ()                      # ELEXON fuel types whose units a per-unit dataset covers
+    elexon_ids: bool = False                    # bmUnit filter takes ELEXON ids (T_...), not National Grid ids
 
 
 def _iso(d: date) -> str:
@@ -93,6 +95,9 @@ def _iso(d: date) -> str:
 def _z(d: date) -> str:
     return f"{d.isoformat()}T00:00Z"
 
+
+# Fuels whose BM units PN and MELS are fetched for (ELEXON fuel types).
+UNIT_FUELS = ("CCGT", "OCGT", "COAL", "OIL", "NUCLEAR", "BIOMASS", "PS", "NPSHYD")
 
 DATASETS: dict[str, Dataset] = {d.name: d for d in [
     Dataset("FUELHH", "/datasets/FUELHH/stream",
@@ -117,14 +122,23 @@ DATASETS: dict[str, Dataset] = {d.name: d for d in [
             1, "System buy/sell prices (DISEBSP), per settlement day"),
     Dataset("PN", "/datasets/PN/stream",
             lambda a, b: {"from": _z(a), "to": _z(b + timedelta(days=1))},
-            7, "Physical notifications per BM unit (UNIT_FUELS units)", per_unit=True),
+            7, "Physical notifications per BM unit (UNIT_FUELS units)", per_unit=True, unit_fuels=UNIT_FUELS),
+    Dataset("PN_WIND", "/datasets/PN/stream",
+            lambda a, b: {"from": _z(a), "to": _z(b + timedelta(days=1))},
+            7, "Physical notifications of wind BM units", per_unit=True, unit_fuels=("WIND",)),
     Dataset("MELS", "/datasets/MELS/stream",
             lambda a, b: {"from": _z(a), "to": _z(b + timedelta(days=1))},
-            7, "Maximum export limits per BM unit (UNIT_FUELS units)", per_unit=True),
+            7, "Maximum export limits per BM unit (UNIT_FUELS units)", per_unit=True, unit_fuels=UNIT_FUELS),
+    Dataset("B1610", "/datasets/B1610/stream",
+            # settlementDateTo returns only period 1 of that day, so ask for the day after b (overlap deduplicated)
+            lambda a, b: {"settlementDateFrom": _iso(a), "settlementDateTo": _iso(b + timedelta(days=1))},
+            7, "Metered generation per BM unit (B1610), UNIT_FUELS and wind units", per_unit=True,
+            unit_fuels=UNIT_FUELS + ("WIND",), elexon_ids=True),
+    Dataset("BOALF_WIND", "/datasets/BOALF/stream",
+            lambda a, b: {"from": _z(a), "to": _z(b + timedelta(days=1))},
+            7, "Bid-offer acceptances of wind BM units", per_unit=True, unit_fuels=("WIND",)),
 ]}
 
-# Fuels whose BM units PN and MELS are fetched for (ELEXON fuel types).
-UNIT_FUELS = ("CCGT", "OCGT", "COAL", "OIL", "NUCLEAR", "BIOMASS", "PS", "NPSHYD")
 UNIT_BATCH = 40
 JRC_FUEL = {"Fossil Gas": "CCGT", "Fossil Hard coal": "COAL", "Fossil Oil": "OIL"}
 
@@ -211,7 +225,8 @@ class Fetcher:
         return ok
 
     def units(self, ds: Dataset) -> list[str]:
-        """The BM units of UNIT_FUELS, frozen in <dataset>/units.json on first use."""
+        """The BM units of the dataset's unit_fuels (ELEXON or National Grid ids as its filter takes), frozen in
+        <dataset>/units.json on first use."""
         frozen = self.dir / ds.name / "units.json"
         if frozen.exists():
             return json.loads(frozen.read_text())
@@ -223,7 +238,8 @@ class Fetcher:
             ref.parent.mkdir(parents=True, exist_ok=True)
             with gzip.open(ref, "wb") as f:
                 f.write(body)
-        units = set(bmu_fuels(self.version).loc[lambda m: m.fuel.isin(UNIT_FUELS)].index)
+        reg = bmu_fuels(self.version).loc[lambda m: m.fuel.isin(ds.unit_fuels)]
+        units = set(reg.elexon_id) if ds.elexon_ids else set(reg.index)
         frozen.parent.mkdir(parents=True, exist_ok=True)
         frozen.write_text(json.dumps(sorted(units)))
         return sorted(units)
@@ -340,7 +356,15 @@ def load_raw(dataset: str, version: str | None = None) -> pd.DataFrame:
     if not frames:
         raise FileNotFoundError(f"No records for {dataset} in {d}")
     df = pd.concat(frames, ignore_index=True)
-    if dataset in ("PN", "MELS"):
+    if dataset == "B1610":
+        df["time"] = settlement_start(df.settlementDate, df.settlementPeriod)
+        df["nationalGridBmUnit"] = df.nationalGridBmUnitId.fillna(df.bmUnit.str.replace(r"^[TE]_", "", regex=True))
+        return df.drop_duplicates(["bmUnit", "time"], keep="last").sort_values(["bmUnit", "time"]).reset_index(drop=True)
+    if dataset == "BOALF_WIND":
+        for c in ("timeFrom", "timeTo"):
+            df[c] = pd.to_datetime(df[c], utc=True)
+        return df.drop_duplicates(["nationalGridBmUnit", "acceptanceNumber", "timeFrom"], keep="last").reset_index(drop=True)
+    if dataset in ("PN", "MELS", "PN_WIND"):
         df["timeFrom"] = pd.to_datetime(df["timeFrom"], utc=True)
         df["timeTo"] = pd.to_datetime(df["timeTo"], utc=True)
         key = ["nationalGridBmUnit", "timeFrom", "timeTo"] + (["notificationTime"] if dataset == "MELS" else [])
@@ -410,11 +434,27 @@ def tidy_price(version: str | None = None, provider: str = "APXMIDP") -> pd.Data
                          "resolution": "PT30M", "source": f"{SOURCE_ID}/MID/{provider}"})
 
 
+def settlement_start(day: pd.Series, period: pd.Series) -> pd.Series:
+    """UTC start of a settlement period: period 1 starts at local (Europe/London) midnight, periods count elapsed
+    half-hours, so clock-change days have 46 or 50."""
+    midnight = pd.to_datetime(day).dt.tz_localize("Europe/London").dt.tz_convert("UTC")
+    return midnight + pd.to_timedelta((period.astype(int) - 1) * 30, unit="min")
+
+
+def tidy_metered(version: str | None = None) -> pd.DataFrame:
+    """B1610 metered generation as MW per BM unit and half-hour (MWh per period x 2), with fuel."""
+    raw = load_raw("B1610", version)
+    out = pd.DataFrame({"nationalGridBmUnit": raw.nationalGridBmUnit, "time": raw.time,
+                        "mw": raw.quantity.astype(float) * 2.0})
+    out["fuel"] = out.nationalGridBmUnit.map(bmu_fuels(version).fuel)
+    return out
+
+
 def bmu_fuels(version: str | None = None) -> pd.DataFrame:
     """BM unit (national grid id) -> ELEXON fuel type: the stored register, then JRC's GB thermal units.
 
     JRC (2018) fills units the current register no longer lists; its gas units below 40% net efficiency
-    are taken as OCGT. Index: nationalGridBmUnit; columns fuel, source.
+    are taken as OCGT. Index: nationalGridBmUnit; columns fuel, source, elexon_id (JRC units: T_<id>).
     """
     version = version or latest_version()
     rows = {}
@@ -423,7 +463,8 @@ def bmu_fuels(version: str | None = None) -> pd.DataFrame:
         with gzip.open(ref) as f:
             for u in json.load(f):
                 if u.get("fuelType") and u.get("nationalGridBmUnit"):
-                    rows[u["nationalGridBmUnit"]] = (u["fuelType"], "elexon_register")
+                    rows[u["nationalGridBmUnit"]] = (u["fuelType"], "elexon_register",
+                                                     u.get("elexonBmUnit") or f"T_{u['nationalGridBmUnit']}")
     jrc = data_dir() / "reference" / "jrc_ppdb" / "1.0" / "JRC-PPDB-OPEN.ver1.0.zip"
     if jrc.exists():
         import io
@@ -438,8 +479,8 @@ def bmu_fuels(version: str | None = None) -> pd.DataFrame:
             fuel = JRC_FUEL[r.type_g]
             if fuel == "CCGT" and pd.notna(r.eff) and r.eff < 0.40:
                 fuel = "OCGT"
-            rows.setdefault(str(r.name_g), (fuel, "jrc_ppdb_2018"))
-    return pd.DataFrame.from_dict(rows, orient="index", columns=["fuel", "source"]).rename_axis("nationalGridBmUnit")
+            rows.setdefault(str(r.name_g), (fuel, "jrc_ppdb_2018", f"T_{r.name_g}"))
+    return pd.DataFrame.from_dict(rows, orient="index", columns=["fuel", "source", "elexon_id"]).rename_axis("nationalGridBmUnit")
 
 
 def _segment_mean(df: pd.DataFrame) -> pd.DataFrame:
