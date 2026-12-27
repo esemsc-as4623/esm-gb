@@ -137,6 +137,9 @@ DATASETS: dict[str, Dataset] = {d.name: d for d in [
     Dataset("BOALF_WIND", "/datasets/BOALF/stream",
             lambda a, b: {"from": _z(a), "to": _z(b + timedelta(days=1))},
             7, "Bid-offer acceptances of wind BM units", per_unit=True, unit_fuels=("WIND",)),
+    Dataset("BOALF", "/datasets/BOALF/stream",
+            lambda a, b: {"from": _z(a), "to": _z(b + timedelta(days=1))},
+            7, "Bid-offer acceptances per BM unit (UNIT_FUELS units)", per_unit=True, unit_fuels=UNIT_FUELS),
 ]}
 
 UNIT_BATCH = 40
@@ -360,7 +363,7 @@ def load_raw(dataset: str, version: str | None = None) -> pd.DataFrame:
         df["time"] = settlement_start(df.settlementDate, df.settlementPeriod)
         df["nationalGridBmUnit"] = df.nationalGridBmUnitId.fillna(df.bmUnit.str.replace(r"^[TE]_", "", regex=True))
         return df.drop_duplicates(["bmUnit", "time"], keep="last").sort_values(["bmUnit", "time"]).reset_index(drop=True)
-    if dataset == "BOALF_WIND":
+    if dataset in ("BOALF", "BOALF_WIND"):
         for c in ("timeFrom", "timeTo"):
             df[c] = pd.to_datetime(df[c], utc=True)
         return df.drop_duplicates(["nationalGridBmUnit", "acceptanceNumber", "timeFrom"], keep="last").reset_index(drop=True)

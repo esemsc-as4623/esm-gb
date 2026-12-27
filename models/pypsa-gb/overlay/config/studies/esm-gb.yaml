@@ -117,6 +117,16 @@ templates:
   year_2019_period:
     solve_period: {enabled: true, start: "2019-01-01 00:00", end: "2019-12-31 23:00"}
 
+  # 2021: the first test year (fit 2020, test 2021-25; validation/PLAN.md)
+  historical_2021:
+    targets: {source: historical, edition: null, pathway: null}
+    method: historical
+    modelled_year: 2021
+    renewables_year: 2021
+    demand_year: 2021
+  year_2021_period:
+    solve_period: {enabled: true, start: "2021-01-01 00:00", end: "2021-12-31 23:00"}
+
   # Arms. A0: plain LP, no ramp limits. A1: LP with upstream's ramp limits (thermal.ramping,
   # the default). A2: linearised unit commitment (PyPSA's relaxation, Hua et al. 2017: minimum
   # stable generation, start costs, minimum up/down times as an LP) with ramp limits.
@@ -247,7 +257,7 @@ templates:
         wind_overlap_exclusion:
           enabled: true
 
-  # Rung N1: the 2019-2020 zonal topology (patch 0012, network.zonal.links_file). Upstream's links.csv
+  # Rung N1: the 2019-2021 zonal topology (no HVDC commissioned or retired across B6 in 2021) (patch 0012, network.zonal.links_file). Upstream's links.csv
   # carries the Eastern HVDC links (Z7-Z2 6 GW, Z9-Z3 8 GW; EGL1/EGL2 now target 2029) and lacks the
   # Western HVDC Link (Hunterston-Deeside, 2.25 GW), so B6 shows 22 GW against NESO's 4.2-5.1 GW.
   zonal_links_2020:
@@ -540,3 +550,15 @@ Network_2020_N2q_links2020_neso_quarterly_1h:
 Network_2020_N2h_links2020_neso_halfhourly_1h:
   inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_halfhourly]
   description: "Network study 2020 (Zonal, two-stage): 2020 topology, B6 and SSE-SP half-hourly day-ahead limits"
+
+# Test year 2021: the rungs fitted on 2020, unchanged, on the next year. Nothing in them was set from 2021
+# outcomes except the observed inputs of the solve year that every historical run takes (daily gas price,
+# MEL caps, interconnector flows, quarterly boundary limits), as declared in observed_inputs.yaml.
+
+Network_2021_N1_links2020_1h:
+  inherits: [historical_2021, network_study, year_2021_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020]
+  description: "Network study 2021 (Zonal, two-stage): 2019-2021 zonal topology, no boundary limits"
+
+Network_2021_N2q_links2020_neso_quarterly_1h:
+  inherits: [historical_2021, network_study, year_2021_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly]
+  description: "Network study 2021 (Zonal, two-stage): 2019-2021 topology, B6 and SSE-SP limits at quarterly medians"
