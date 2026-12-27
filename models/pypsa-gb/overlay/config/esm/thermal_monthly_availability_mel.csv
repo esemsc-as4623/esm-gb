@@ -935,3 +935,471 @@ West Burton CCGT,2020,9,0.550689,ELEXON MELS (maximum export limit),"monthly mea
 West Burton CCGT,2020,10,0.853651,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.854",False
 West Burton CCGT,2020,11,0.942932,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.943",False
 West Burton CCGT,2020,12,0.886782,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.887",False
+Baglan Bay,2021,1,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,2,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,3,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,4,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,5,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,8,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,9,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,10,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,11,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Baglan Bay,2021,12,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 520 MW, BM units BAGE-1 BAGE-2, MEL coverage 100%, raw ratio 0.000",False
+Carrington,2021,1,0.744932,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.745",False
+Carrington,2021,2,0.44742,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.447",False
+Carrington,2021,3,0.930452,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.930",False
+Carrington,2021,4,0.981116,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.981",False
+Carrington,2021,5,0.930191,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.930",False
+Carrington,2021,6,0.957496,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.957",False
+Carrington,2021,7,0.904918,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.905",False
+Carrington,2021,8,0.843245,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.843",False
+Carrington,2021,9,0.918466,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.918",False
+Carrington,2021,10,0.906747,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.907",False
+Carrington,2021,11,0.948078,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.948",False
+Carrington,2021,12,0.965892,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 910 MW, BM units CARR-1 CARR-2, MEL coverage 100%, raw ratio 0.966",False
+Connahs Quay,2021,1,0.992888,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.993",False
+Connahs Quay,2021,2,0.840953,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.841",False
+Connahs Quay,2021,3,0.874057,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.874",False
+Connahs Quay,2021,4,0.625765,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.626",False
+Connahs Quay,2021,5,0.690844,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.691",False
+Connahs Quay,2021,6,0.643701,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.644",False
+Connahs Quay,2021,7,0.680354,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.680",False
+Connahs Quay,2021,8,0.772127,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.772",False
+Connahs Quay,2021,9,0.597039,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.597",False
+Connahs Quay,2021,10,0.802343,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.802",False
+Connahs Quay,2021,11,0.76365,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.764",False
+Connahs Quay,2021,12,0.919584,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1380 MW, BM units CNQPS-1 CNQPS-2 CNQPS-3 CNQPS-4, MEL coverage 100%, raw ratio 0.920",False
+Corby,2021,1,0.515971,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.516",False
+Corby,2021,2,0.52041,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.520",False
+Corby,2021,3,0.514951,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.515",False
+Corby,2021,4,0.528401,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.528",False
+Corby,2021,5,0.411968,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.412",False
+Corby,2021,6,0.550354,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.550",False
+Corby,2021,7,0.541915,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.542",False
+Corby,2021,8,0.549334,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.549",False
+Corby,2021,9,0.549674,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.550",False
+Corby,2021,10,0.50495,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.505",False
+Corby,2021,11,0.568326,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.568",False
+Corby,2021,12,0.581816,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 407 MW, BM units CORB-1, MEL coverage 100%, raw ratio 0.582",False
+Coryton,2021,1,0.86837,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.868",False
+Coryton,2021,2,0.760083,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.760",False
+Coryton,2021,3,0.711057,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.711",False
+Coryton,2021,4,0.630811,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.631",False
+Coryton,2021,5,0.549529,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.550",False
+Coryton,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.000",False
+Coryton,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.000",False
+Coryton,2021,8,0.00439,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.004",False
+Coryton,2021,9,0.251079,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.251",False
+Coryton,2021,10,0.655648,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.656",False
+Coryton,2021,11,0.716249,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.716",False
+Coryton,2021,12,0.762564,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 800 MW, BM units COSO-1, MEL coverage 100%, raw ratio 0.763",False
+Cottam Development Centre,2021,1,0.942854,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.943",False
+Cottam Development Centre,2021,2,0.935171,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.935",False
+Cottam Development Centre,2021,3,0.933266,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.933",False
+Cottam Development Centre,2021,4,0.941202,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.941",False
+Cottam Development Centre,2021,5,0.706632,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.707",False
+Cottam Development Centre,2021,6,0.798777,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.799",False
+Cottam Development Centre,2021,7,0.740046,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.740",False
+Cottam Development Centre,2021,8,0.899483,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.899",False
+Cottam Development Centre,2021,9,0.89981,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.900",False
+Cottam Development Centre,2021,10,0.629435,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.629",False
+Cottam Development Centre,2021,11,0.904625,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.905",False
+Cottam Development Centre,2021,12,0.888046,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 445 MW, BM units CDCL-1, MEL coverage 100%, raw ratio 0.888",False
+Damhead Creek,2021,1,0.939203,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.939",False
+Damhead Creek,2021,2,0.949542,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.950",False
+Damhead Creek,2021,3,0.710112,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.710",False
+Damhead Creek,2021,4,0.944235,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.944",False
+Damhead Creek,2021,5,0.832264,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.832",False
+Damhead Creek,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.000",False
+Damhead Creek,2021,7,0.008454,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.008",False
+Damhead Creek,2021,8,0.640354,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.640",False
+Damhead Creek,2021,9,0.856747,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.857",False
+Damhead Creek,2021,10,0.791718,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.792",False
+Damhead Creek,2021,11,0.930047,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.930",False
+Damhead Creek,2021,12,0.938046,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 805 MW, BM units DAMC-1, MEL coverage 100%, raw ratio 0.938",False
+Didcot B,2021,1,0.931948,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.932",False
+Didcot B,2021,2,0.767905,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.768",False
+Didcot B,2021,3,0.665714,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.666",False
+Didcot B,2021,4,0.934462,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.934",False
+Didcot B,2021,5,0.919622,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.920",False
+Didcot B,2021,6,0.466876,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.467",False
+Didcot B,2021,7,0.076526,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.077",False
+Didcot B,2021,8,0.464709,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.465",False
+Didcot B,2021,9,0.623455,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.623",False
+Didcot B,2021,10,0.824546,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.825",False
+Didcot B,2021,11,0.829089,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.829",False
+Didcot B,2021,12,0.769184,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1450 MW, BM units DIDCB5 DIDCB6, MEL coverage 100%, raw ratio 0.769",False
+Drax - coal units,2021,1,0.739485,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.739",False
+Drax - coal units,2021,2,0.673321,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.673",False
+Drax - coal units,2021,3,0.951453,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.951",False
+Drax - coal units,2021,4,0.895162,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.895",False
+Drax - coal units,2021,5,0.977273,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.977",False
+Drax - coal units,2021,6,0.974396,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.974",False
+Drax - coal units,2021,7,0.951948,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.952",False
+Drax - coal units,2021,8,0.933746,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.934",False
+Drax - coal units,2021,9,0.892803,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.893",False
+Drax - coal units,2021,10,0.938413,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.938",False
+Drax - coal units,2021,11,0.851585,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.852",False
+Drax - coal units,2021,12,0.915638,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1320 MW, BM units DRAXX-5 DRAXX-6, MEL coverage 100%, raw ratio 0.916",False
+Enfield,2021,1,0.064044,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 0.064",False
+Enfield,2021,2,0.010744,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 0.011",False
+Enfield,2021,3,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 0.000",False
+Enfield,2021,4,0.192344,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 0.192",False
+Enfield,2021,5,0.238025,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 0.238",False
+Enfield,2021,6,1.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 1.011",False
+Enfield,2021,7,0.985488,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 0.985",False
+Enfield,2021,8,1.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 1.015",False
+Enfield,2021,9,0.964394,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 0.964",False
+Enfield,2021,10,0.433139,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 0.433",False
+Enfield,2021,11,1.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 1.050",False
+Enfield,2021,12,1.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 408 MW, BM units EECL-1, MEL coverage 100%, raw ratio 1.036",False
+Fellside CHP *,2021,1,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,2,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,3,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,4,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,5,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,8,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,9,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,10,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,11,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP *,2021,12,0.000182,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,1,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,2,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,3,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,4,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,5,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,8,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,9,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,10,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,11,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fellside CHP*,2021,12,0.000182,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 155 MW, BM units FELL-1, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,1,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,2,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,3,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,4,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,5,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,8,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,9,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,10,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,11,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Fiddler’s Ferry,2021,12,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1961 MW, BM units FIDL-1 FIDL-2 FIDL-3 FIDL-4, MEL coverage 100%, raw ratio 0.000",False
+Grain CHP *,2021,1,0.736432,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.736",False
+Grain CHP *,2021,2,0.840425,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.840",False
+Grain CHP *,2021,3,0.751546,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.752",False
+Grain CHP *,2021,4,0.815769,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.816",False
+Grain CHP *,2021,5,0.816981,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.817",False
+Grain CHP *,2021,6,0.398191,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.398",False
+Grain CHP *,2021,7,0.527576,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.528",False
+Grain CHP *,2021,8,0.501925,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.502",False
+Grain CHP *,2021,9,0.542485,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.542",False
+Grain CHP *,2021,10,0.653401,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.653",False
+Grain CHP *,2021,11,0.790664,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.791",False
+Grain CHP *,2021,12,0.633438,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.633",False
+Grain CHP*,2021,1,0.736432,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.736",False
+Grain CHP*,2021,2,0.840425,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.840",False
+Grain CHP*,2021,3,0.751546,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.752",False
+Grain CHP*,2021,4,0.815769,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.816",False
+Grain CHP*,2021,5,0.816981,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.817",False
+Grain CHP*,2021,6,0.398191,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.398",False
+Grain CHP*,2021,7,0.527576,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.528",False
+Grain CHP*,2021,8,0.501925,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.502",False
+Grain CHP*,2021,9,0.542485,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.542",False
+Grain CHP*,2021,10,0.653401,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.653",False
+Grain CHP*,2021,11,0.790664,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.791",False
+Grain CHP*,2021,12,0.633438,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1517 MW, BM units GRAI-6 GRAI-7 GRAI-8, MEL coverage 100%, raw ratio 0.633",False
+Great Yarmouth,2021,1,0.905386,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.905",False
+Great Yarmouth,2021,2,0.918956,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.919",False
+Great Yarmouth,2021,3,0.665238,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.665",False
+Great Yarmouth,2021,4,0.471006,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.471",False
+Great Yarmouth,2021,5,0.873553,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.874",False
+Great Yarmouth,2021,6,0.593749,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.594",False
+Great Yarmouth,2021,7,0.744637,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.745",False
+Great Yarmouth,2021,8,0.116733,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.117",False
+Great Yarmouth,2021,9,0.920906,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.921",False
+Great Yarmouth,2021,10,0.864882,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.865",False
+Great Yarmouth,2021,11,0.872462,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.872",False
+Great Yarmouth,2021,12,0.842752,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units GYAR-1, MEL coverage 100%, raw ratio 0.843",False
+Keadby,2021,1,0.590484,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.590",False
+Keadby,2021,2,0.96426,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.964",False
+Keadby,2021,3,0.906307,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.906",False
+Keadby,2021,4,0.782239,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.782",False
+Keadby,2021,5,0.717204,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.717",False
+Keadby,2021,6,0.953832,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.954",False
+Keadby,2021,7,0.153935,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.154",False
+Keadby,2021,8,0.660427,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.660",False
+Keadby,2021,9,0.832932,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.833",False
+Keadby,2021,10,0.938981,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.939",False
+Keadby,2021,11,0.993001,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.993",False
+Keadby,2021,12,0.975726,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 735 MW, BM units KEAD-1, MEL coverage 100%, raw ratio 0.976",False
+Keadby GT,2021,1,0.871627,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.872",False
+Keadby GT,2021,2,0.92,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.920",False
+Keadby GT,2021,3,0.92,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.920",False
+Keadby GT,2021,4,0.916694,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.917",False
+Keadby GT,2021,5,0.92,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.920",False
+Keadby GT,2021,6,0.916974,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.917",False
+Keadby GT,2021,7,0.890323,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.890",False
+Keadby GT,2021,8,0.92,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.920",False
+Keadby GT,2021,9,0.724426,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.724",False
+Keadby GT,2021,10,0.726694,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.727",False
+Keadby GT,2021,11,0.80462,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.805",False
+Keadby GT,2021,12,0.820801,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 25 MW, BM units KEADGT-3, MEL coverage 100%, raw ratio 0.821",False
+Killingholme,2021,1,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,2,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,3,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,4,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,5,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,8,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,9,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,10,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,11,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Killingholme,2021,12,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 600 MW, BM units KILNS-1, MEL coverage 100%, raw ratio 0.000",False
+Langage,2021,1,0.386222,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.386",False
+Langage,2021,2,0.783932,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.784",False
+Langage,2021,3,0.871363,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.871",False
+Langage,2021,4,0.095919,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.096",False
+Langage,2021,5,0.452434,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.452",False
+Langage,2021,6,0.890572,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.891",False
+Langage,2021,7,0.866456,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.866",False
+Langage,2021,8,0.658759,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.659",False
+Langage,2021,9,0.86946,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.869",False
+Langage,2021,10,0.808762,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.809",False
+Langage,2021,11,0.89021,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.890",False
+Langage,2021,12,0.786768,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 905 MW, BM units LAGA-1, MEL coverage 100%, raw ratio 0.787",False
+Little Barford,2021,1,0.882195,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.882",False
+Little Barford,2021,2,0.914593,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.915",False
+Little Barford,2021,3,0.824321,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.824",False
+Little Barford,2021,4,0.832858,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.833",False
+Little Barford,2021,5,0.754196,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.754",False
+Little Barford,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.000",False
+Little Barford,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.000",False
+Little Barford,2021,8,0.279663,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.280",False
+Little Barford,2021,9,0.327173,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.327",False
+Little Barford,2021,10,0.331721,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.332",False
+Little Barford,2021,11,0.719664,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.720",False
+Little Barford,2021,12,0.851432,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 723 MW, BM units LBAR-1, MEL coverage 100%, raw ratio 0.851",False
+Marchwood,2021,1,0.72905,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.729",False
+Marchwood,2021,2,0.923812,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.924",False
+Marchwood,2021,3,0.952288,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.952",False
+Marchwood,2021,4,0.96736,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.967",False
+Marchwood,2021,5,0.950743,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.951",False
+Marchwood,2021,6,0.932315,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.932",False
+Marchwood,2021,7,0.921166,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.921",False
+Marchwood,2021,8,0.933986,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.934",False
+Marchwood,2021,9,0.935118,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.935",False
+Marchwood,2021,10,0.874318,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.874",False
+Marchwood,2021,11,0.972357,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.972",False
+Marchwood,2021,12,0.966825,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 898 MW, BM units MRWD-1, MEL coverage 100%, raw ratio 0.967",False
+Medway,2021,1,0.888629,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.889",False
+Medway,2021,2,0.932899,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.933",False
+Medway,2021,3,0.801228,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.801",False
+Medway,2021,4,0.490926,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.491",False
+Medway,2021,5,0.448549,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.449",False
+Medway,2021,6,0.044541,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.045",False
+Medway,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.000",False
+Medway,2021,8,1e-06,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.000",False
+Medway,2021,9,0.088417,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.088",False
+Medway,2021,10,0.435888,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.436",False
+Medway,2021,11,0.770979,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.771",False
+Medway,2021,12,0.733005,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 755 MW, BM units MEDP-1, MEL coverage 100%, raw ratio 0.733",False
+Pembroke,2021,1,0.98141,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.981",False
+Pembroke,2021,2,0.971659,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.972",False
+Pembroke,2021,3,0.892825,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.893",False
+Pembroke,2021,4,0.846933,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.847",False
+Pembroke,2021,5,0.787243,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.787",False
+Pembroke,2021,6,0.820784,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.821",False
+Pembroke,2021,7,0.937511,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.938",False
+Pembroke,2021,8,0.808771,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.809",False
+Pembroke,2021,9,0.887404,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.887",False
+Pembroke,2021,10,0.918369,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.918",False
+Pembroke,2021,11,0.913755,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.914",False
+Pembroke,2021,12,0.95314,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2199 MW, BM units PEMB-11 PEMB-21 PEMB-31 PEMB-41 PEMB-51, MEL coverage 100%, raw ratio 0.953",False
+Peterhead,2021,1,0.964623,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.965",False
+Peterhead,2021,2,0.935939,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.936",False
+Peterhead,2021,3,0.879014,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.879",False
+Peterhead,2021,4,0.91672,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.917",False
+Peterhead,2021,5,0.718957,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.719",False
+Peterhead,2021,6,0.885479,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.885",False
+Peterhead,2021,7,0.833227,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.833",False
+Peterhead,2021,8,0.684085,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.684",False
+Peterhead,2021,9,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.000",False
+Peterhead,2021,10,0.36967,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.370",False
+Peterhead,2021,11,0.886473,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.886",False
+Peterhead,2021,12,0.947863,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1180 MW, BM units PEHE-1 PEHE-2, MEL coverage 100%, raw ratio 0.948",False
+Ratcliffe,2021,1,0.803975,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.804",False
+Ratcliffe,2021,2,0.704111,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.704",False
+Ratcliffe,2021,3,0.80272,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.803",False
+Ratcliffe,2021,4,0.768189,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.768",False
+Ratcliffe,2021,5,0.464354,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.464",False
+Ratcliffe,2021,6,0.490079,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.490",False
+Ratcliffe,2021,7,0.479467,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.479",False
+Ratcliffe,2021,8,0.416371,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.416",False
+Ratcliffe,2021,9,0.432731,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.433",False
+Ratcliffe,2021,10,0.538,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.538",False
+Ratcliffe,2021,11,0.684118,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.684",False
+Ratcliffe,2021,12,0.869463,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2021 MW, BM units RATS-1 RATS-2 RATS-3 RATS-4, MEL coverage 100%, raw ratio 0.869",False
+Rocksavage,2021,1,0.720436,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.720",False
+Rocksavage,2021,2,0.772731,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.773",False
+Rocksavage,2021,3,0.753855,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.754",False
+Rocksavage,2021,4,0.741351,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.741",False
+Rocksavage,2021,5,0.585421,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.585",False
+Rocksavage,2021,6,0.482029,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.482",False
+Rocksavage,2021,7,0.586552,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.587",False
+Rocksavage,2021,8,0.511095,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.511",False
+Rocksavage,2021,9,0.400742,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.401",False
+Rocksavage,2021,10,0.508972,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.509",False
+Rocksavage,2021,11,0.708571,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.709",False
+Rocksavage,2021,12,0.777244,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 810 MW, BM units ROCK-1, MEL coverage 100%, raw ratio 0.777",False
+Rye House,2021,1,0.965439,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.965",False
+Rye House,2021,2,0.94905,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.949",False
+Rye House,2021,3,0.958618,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.959",False
+Rye House,2021,4,0.95023,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.950",False
+Rye House,2021,5,0.795221,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.795",False
+Rye House,2021,6,0.738163,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.738",False
+Rye House,2021,7,0.843996,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.844",False
+Rye House,2021,8,0.651718,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.652",False
+Rye House,2021,9,0.672199,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.672",False
+Rye House,2021,10,0.896278,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.896",False
+Rye House,2021,11,0.946315,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.946",False
+Rye House,2021,12,0.940912,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 715 MW, BM units RYHPS-1, MEL coverage 100%, raw ratio 0.941",False
+Saltend *,2021,1,0.932245,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.932",False
+Saltend *,2021,2,0.916065,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.916",False
+Saltend *,2021,3,0.464192,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.464",False
+Saltend *,2021,4,0.968688,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.969",False
+Saltend *,2021,5,0.762492,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.762",False
+Saltend *,2021,6,0.919208,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.919",False
+Saltend *,2021,7,0.866839,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.867",False
+Saltend *,2021,8,0.92264,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.923",False
+Saltend *,2021,9,0.894056,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.894",False
+Saltend *,2021,10,0.887691,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.888",False
+Saltend *,2021,11,0.955926,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.956",False
+Saltend *,2021,12,0.962676,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.963",False
+Saltend*,2021,1,0.932245,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.932",False
+Saltend*,2021,2,0.916065,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.916",False
+Saltend*,2021,3,0.464192,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.464",False
+Saltend*,2021,4,0.968688,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.969",False
+Saltend*,2021,5,0.762492,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.762",False
+Saltend*,2021,6,0.919208,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.919",False
+Saltend*,2021,7,0.866839,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.867",False
+Saltend*,2021,8,0.92264,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.923",False
+Saltend*,2021,9,0.894056,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.894",False
+Saltend*,2021,10,0.887691,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.888",False
+Saltend*,2021,11,0.955926,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.956",False
+Saltend*,2021,12,0.962676,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1200 MW, BM units SCCL-1 SCCL-2 SCCL-3, MEL coverage 100%, raw ratio 0.963",False
+Seabank,2021,1,0.88979,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.890",False
+Seabank,2021,2,0.932805,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.933",False
+Seabank,2021,3,0.938131,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.938",False
+Seabank,2021,4,0.928893,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.929",False
+Seabank,2021,5,0.300911,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.301",False
+Seabank,2021,6,0.312864,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.313",False
+Seabank,2021,7,0.545666,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.546",False
+Seabank,2021,8,0.768462,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.768",False
+Seabank,2021,9,0.760448,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.760",False
+Seabank,2021,10,0.865044,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.865",False
+Seabank,2021,11,0.940085,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.940",False
+Seabank,2021,12,0.855771,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1234 MW, BM units SEAB-1 SEAB-2, MEL coverage 100%, raw ratio 0.856",False
+Severn Power,2021,1,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,2,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,3,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,4,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,5,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,8,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,9,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,10,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,11,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Severn Power,2021,12,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 850 MW, BM units SVRP-10 SVRP-20, MEL coverage 100%, raw ratio 0.000",False
+Shoreham,2021,1,0.810653,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.811",False
+Shoreham,2021,2,0.34562,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.346",False
+Shoreham,2021,3,0.816597,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.817",False
+Shoreham,2021,4,0.926174,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.926",False
+Shoreham,2021,5,0.830671,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.831",False
+Shoreham,2021,6,0.528384,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.528",False
+Shoreham,2021,7,0.880184,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.880",False
+Shoreham,2021,8,0.37038,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.370",False
+Shoreham,2021,9,0.137987,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.138",False
+Shoreham,2021,10,0.78161,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.782",False
+Shoreham,2021,11,0.931446,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.931",False
+Shoreham,2021,12,0.85015,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 420 MW, BM units SHOS-1, MEL coverage 100%, raw ratio 0.850",False
+South Humber Bank,2021,1,0.958834,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.959",False
+South Humber Bank,2021,2,0.968793,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.969",False
+South Humber Bank,2021,3,0.97808,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.978",False
+South Humber Bank,2021,4,0.888966,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.889",False
+South Humber Bank,2021,5,0.947555,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.948",False
+South Humber Bank,2021,6,0.843734,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.844",False
+South Humber Bank,2021,7,0.883891,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.884",False
+South Humber Bank,2021,8,0.443594,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.444",False
+South Humber Bank,2021,9,0.45129,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.451",False
+South Humber Bank,2021,10,0.544214,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.544",False
+South Humber Bank,2021,11,0.578543,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.579",False
+South Humber Bank,2021,12,0.567512,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1365 MW, BM units SHBA-1 SHBA-2, MEL coverage 100%, raw ratio 0.568",False
+Spalding,2021,1,0.906005,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.906",False
+Spalding,2021,2,0.818814,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.819",False
+Spalding,2021,3,0.895297,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.895",False
+Spalding,2021,4,0.903753,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.904",False
+Spalding,2021,5,0.605502,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.606",False
+Spalding,2021,6,0.610374,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.610",False
+Spalding,2021,7,0.656534,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.657",False
+Spalding,2021,8,0.664126,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.664",False
+Spalding,2021,9,0.70562,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.706",False
+Spalding,2021,10,0.723415,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.723",False
+Spalding,2021,11,0.902703,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.903",False
+Spalding,2021,12,0.893649,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 950 MW, BM units SPLN-1, MEL coverage 100%, raw ratio 0.894",False
+Staythorpe C,2021,1,0.91801,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.918",False
+Staythorpe C,2021,2,0.904574,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.905",False
+Staythorpe C,2021,3,0.926631,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.927",False
+Staythorpe C,2021,4,0.821691,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.822",False
+Staythorpe C,2021,5,0.703012,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.703",False
+Staythorpe C,2021,6,0.692117,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.692",False
+Staythorpe C,2021,7,0.741674,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.742",False
+Staythorpe C,2021,8,0.668588,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.669",False
+Staythorpe C,2021,9,0.894518,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.895",False
+Staythorpe C,2021,10,0.843227,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.843",False
+Staythorpe C,2021,11,0.766506,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.767",False
+Staythorpe C,2021,12,0.825966,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1772 MW, BM units STAY-1 STAY-2 STAY-3 STAY-4, MEL coverage 100%, raw ratio 0.826",False
+Sutton Bridge,2021,1,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,2,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,3,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,4,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,5,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,6,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,7,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,8,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,9,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,10,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,11,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+Sutton Bridge,2021,12,0.0,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 819 MW, BM units SUTB-1, MEL coverage 100%, raw ratio 0.000",False
+West Burton,2021,1,0.220615,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.221",False
+West Burton,2021,2,0.254961,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.255",False
+West Burton,2021,3,0.289602,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.290",False
+West Burton,2021,4,0.264325,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.264",False
+West Burton,2021,5,0.290161,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.290",False
+West Burton,2021,6,0.13988,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.140",False
+West Burton,2021,7,0.092595,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.093",False
+West Burton,2021,8,0.359889,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.360",False
+West Burton,2021,9,0.368561,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.369",False
+West Burton,2021,10,0.408271,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.408",False
+West Burton,2021,11,0.424938,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.425",False
+West Burton,2021,12,0.337077,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 2000 MW, BM units WBUPS-1 WBUPS-2 WBUPS-3 WBUPS-4, MEL coverage 100%, raw ratio 0.337",False
+West Burton CCGT,2021,1,0.846042,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.846",False
+West Burton CCGT,2021,2,0.602377,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.602",False
+West Burton CCGT,2021,3,0.620808,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.621",False
+West Burton CCGT,2021,4,0.559378,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.559",False
+West Burton CCGT,2021,5,0.612621,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.613",False
+West Burton CCGT,2021,6,0.571152,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.571",False
+West Burton CCGT,2021,7,0.604842,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.605",False
+West Burton CCGT,2021,8,0.647628,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.648",False
+West Burton CCGT,2021,9,0.830113,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.830",False
+West Burton CCGT,2021,10,0.942815,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.943",False
+West Burton CCGT,2021,11,0.913302,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.913",False
+West Burton CCGT,2021,12,0.804147,ELEXON MELS (maximum export limit),"monthly mean of summed MEL over 1332 MW, BM units WBURB-1 WBURB-2 WBURB-3, MEL coverage 100%, raw ratio 0.804",False
