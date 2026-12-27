@@ -57,7 +57,9 @@ class Signals:
         return _hourly(self._t("DEMAND"), ["demand/national"])
 
     def wind(self):
-        return _hourly(self._t("AGWS"), ["generation/wind_onshore", "generation/wind_offshore"])
+        # BM-metered wind (FUELHH), not AGWS (B1630): AGWS reports offshore wind at 0.5-0.8 GW from May to
+        # October 2024 (about 5 GW metered) and mislabels onshore/offshore, so it read as a 2024 drought.
+        return _hourly(self._t("FUELHH"), ["generation/wind_metered"])
 
     def solar(self):
         return _hourly(self._t("AGWS"), ["generation/solar"])
