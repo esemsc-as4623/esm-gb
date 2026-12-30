@@ -294,6 +294,86 @@ templates:
             constraint_mode: aggregate_boundary
             boundary_include: [SCOTEX, SSE-SP]
 
+  # ── Capacity expansion builds (workflows/expansion_build.pbs; expansion/DESIGN.md) ──
+  # Upstream builds the future-year network on the Zonal model for a full year; esm-expand (src/esm/expansion/)
+  # then adds candidates, costs and constraints and solves the investment problem. Only the finalised,
+  # unsolved network (resources/network/{scenario}.nc) is used. 2013 weather and demand shape, as upstream's
+  # CP30 and FES studies; other weather years come later. Interconnectors face exogenous foreign prices
+  # (upstream's future-year default; ENTSO-E shapes start in 2015, so 2013 weather borrows 2019's shape where
+  # the source needs one).
+  expansion_cp30_ffr_2030:
+    targets: {source: CP30, edition: 2024, pathway: FFR}
+    method: brownfield
+    modelled_year: 2030
+    demand_year: 2013
+    renewables_year: 2013
+    network_model: Zonal
+    solve_period: {enabled: true, start: "2030-01-01 00:00", end: "2030-12-31 23:00"}
+    # From upstream's cp30_ffr_2030 template (config/studies/cp30_2030/templates.yaml): the named 2030 fleet and
+    # CP30's own plant assumptions (inputs). Left out: the ETYS-only network pieces (offshore landing buses,
+    # line ratings, reinforcement components, secured boundary capability) and the market's CP30-fitted knobs.
+    fleet:
+      spatial_proxy:
+        FES_scenario: Holistic Transition
+        brownfield:
+          enabled: true
+          offshore_landing_crosswalk: data/network/ETYS/repd_offshore_landing_crosswalk.csv
+          offshore_landing_policy: nearest_bus_fallback
+          overshoot_policy: trim_least_mature
+          statuses: [Operational, Under Construction, Awaiting Construction]
+        biomass_station_schedule: data/market/CP30/biomass_station_schedule_2030.csv
+        ccs_biomass_station_schedule: data/market/CP30/ccs_biomass_station_schedule_2030.csv
+        cfd_station_schedule: data/market/CP30/cfd_station_schedule_2030.csv
+        gas_station_schedule: data/market/CP30/gas_station_schedule_2030.csv
+        nuclear_station_schedule: data/market/CP30/nuclear_station_schedule_2030.csv
+        committed_overlay: data/market/CP30/committed_overlay_2030.csv
+        committed_overlay_carve_out:
+          CCS Gas:
+            cp30_line: gas
+            from_carrier: CCGT
+            reason: 'NZT counts inside CP30''s 31,253 MW Gas line, so total gas capacity equals CP30''s'
+        regional_allocation:
+          enabled: true
+          gsp_group_region_file: data/network/ETYS/cp30_es5_region_by_gsp_group.csv
+          gsp_polygon_file: data/network/GSP/GSP_regions_27700_20250109.geojson
+          missing_proxy_policy: anchor_proxy
+          region_anchor_file: data/network/ETYS/cp30_es5_region_anchors.csv
+          region_method: gsp_polygon
+        storage_regional_allocation:
+          enabled: true
+          gsp_group_region_file: data/network/ETYS/cp30_es5_region_by_gsp_group.csv
+          gsp_polygon_file: data/network/GSP/GSP_regions_4326_20250109.geojson
+      station_registry:
+        enabled: true
+    hydrogen:
+      turbine_availability: 0.642
+    interconnectors:
+      pricing:
+        hourly_shape_year: 2024
+    renewables:
+      hydro:
+        large_hydro:
+          availability_pu: 0.906
+  expansion_fes_ht_2035:
+    targets: {source: FES, edition: 2025, pathway: HT}
+    method: gsp_block
+    modelled_year: 2035
+    demand_year: 2013
+    renewables_year: 2013
+    network_model: Zonal
+    interconnectors:
+      pricing:
+        hourly_shape_year: 2019
+    solve_period: {enabled: true, start: "2035-01-01 00:00", end: "2035-12-31 23:00"}
+  # Calibrated arm, build side: only the corrections that carry over to a future fleet. Per-unit JRC
+  # efficiencies apply to the surviving plants. The others are historical observations (MEL caps, daily gas,
+  # quarterly B6 limits, observed flows) and reach the future through esm-expand's calibration transfer
+  # (availability derates, boundary utilisation), not through the build. The wind fix joins once tested.
+  expansion_calibrated_build:
+    marginal_costs:
+      thermal_efficiency:
+        unit_file: config/esm/thermal_unit_efficiency_jrc.csv
+
 # ──────────────────────────────────────────────────────────────────────────────
 # BASELINE (workflows/baseline.pbs): upstream defaults, no calibration
 # ──────────────────────────────────────────────────────────────────────────────
@@ -562,3 +642,26 @@ Network_2021_N1_links2020_1h:
 Network_2021_N2q_links2020_neso_quarterly_1h:
   inherits: [historical_2021, network_study, year_2021_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly]
   description: "Network study 2021 (Zonal, two-stage): 2019-2021 topology, B6 and SSE-SP limits at quarterly medians"
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# CAPACITY EXPANSION BUILDS (workflows/expansion_build.pbs)
+# ──────────────────────────────────────────────────────────────────────────────
+# Unsolved future-year networks for esm-expand. Vanilla = upstream defaults for the pathway; calibrated = the
+# build-side corrections (expansion_calibrated_build). Same weather, demand and expansion config in both.
+
+Expansion_2030_CP30FFR_vanilla:
+  inherits: [expansion_cp30_ffr_2030]
+  description: "Expansion build: CP30 FFR 2030, Zonal, full year on 2013 weather, upstream defaults"
+
+Expansion_2030_CP30FFR_calibrated:
+  inherits: [expansion_cp30_ffr_2030, expansion_calibrated_build]
+  description: "Expansion build: CP30 FFR 2030, Zonal, full year on 2013 weather, build-side calibration"
+
+Expansion_2035_FESHT_vanilla:
+  inherits: [expansion_fes_ht_2035]
+  description: "Expansion build: FES 2025 Holistic Transition 2035, Zonal, full year on 2013 weather, upstream defaults"
+
+Expansion_2035_FESHT_calibrated:
+  inherits: [expansion_fes_ht_2035, expansion_calibrated_build]
+  description: "Expansion build: FES 2025 Holistic Transition 2035, Zonal, full year on 2013 weather, build-side calibration"

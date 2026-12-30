@@ -1,0 +1,84 @@
+# Zonal potentials (esm.expansion.potentials), PyPSA-Eur land eligibility with JNCC sites.
+# method: PyPSA-Eur config.default.yaml renewable: + scripts/determine_availability_matrix.py (master, 2026-12-29)
+# corine: https://data.pypsa.org/workflows/eur/corine/v18_5/corine.zip
+# gebco: https://data.pypsa.org/workflows/eur/gebco/2014/GEBCO_2014_2D.nc
+# ship: https://data.pypsa.org/workflows/eur/ship_raster/v5/shipdensity_global.zip
+# eez: https://data.pypsa.org/workflows/eur/eez/v12_20231025/World_EEZ_v12_20231025_LR.zip
+# protected: JNCC Resource Hub: GB SACs (52b4e00d…), GB SPAs incl. offshore (20dbc9b4…), UK SACs with marine components (598a60db…)
+bus,carrier,region_km2,eligible_km2,eligible_share,mw_per_km2,p_nom_max_mw,p_nom_max_mw_without_protected,pypsa_eur
+Z7,wind_onshore,12435.1,7858.1,0.6319,3.0,23574.2,,onwind
+Z6,wind_onshore,11830.3,10053.0,0.8498,3.0,30159.0,,onwind
+Z5,wind_onshore,9796.7,5362.3,0.5474,3.0,16086.9,,onwind
+Z3,wind_onshore,12685.3,9011.5,0.7104,3.0,27034.6,,onwind
+Z2,wind_onshore,12255.6,7605.2,0.6206,3.0,22815.7,,onwind
+Z1_4,wind_onshore,11180.3,5233.8,0.4681,3.0,15701.2,,onwind
+Z1_2,wind_onshore,2891.3,698.7,0.2416,3.0,2096.0,,onwind
+Z1_3,wind_onshore,13932.5,5203.8,0.3735,3.0,15611.4,,onwind
+Z1_1,wind_onshore,1361.9,424.3,0.3115,3.0,1272.9,,onwind
+Z4,wind_onshore,3024.4,1515.2,0.501,3.0,4545.6,,onwind
+Z12,wind_onshore,18989.5,11718.1,0.6171,3.0,35154.2,,onwind
+Z14,wind_onshore,4094.8,659.7,0.1611,3.0,1979.0,,onwind
+Z15,wind_onshore,3306.8,1488.8,0.4502,3.0,4466.3,,onwind
+Z17,wind_onshore,16275.8,11629.7,0.7145,3.0,34889.2,,onwind
+Z16,wind_onshore,10903.1,5936.3,0.5445,3.0,17808.9,,onwind
+Z13,wind_onshore,24190.7,16506.0,0.6823,3.0,49517.9,,onwind
+Z11,wind_onshore,17824.8,10329.0,0.5795,3.0,30987.0,,onwind
+Z10,wind_onshore,6208.7,4612.9,0.743,3.0,13838.8,,onwind
+Z9,wind_onshore,20854.7,12630.9,0.6057,3.0,37892.7,,onwind
+Z8,wind_onshore,15494.1,8758.6,0.5653,3.0,26275.8,,onwind
+Z1_2,wind_offshore,188639.0,3086.8,0.0164,2.0,6173.6,10181.0,offwind-ac + offwind-dc
+Z1_3,wind_offshore,35567.6,3562.0,0.1001,2.0,7123.9,11711.6,offwind-ac + offwind-dc
+Z17,wind_offshore,99490.2,3522.5,0.0354,2.0,7045.0,15841.0,offwind-ac + offwind-dc
+Z9,wind_offshore,19667.3,3628.9,0.1845,2.0,7257.8,18265.2,offwind-ac + offwind-dc
+Z4,wind_offshore,25113.6,3208.1,0.1277,2.0,6416.2,10907.4,offwind-ac + offwind-dc
+Z16,wind_offshore,10789.9,1297.5,0.1203,2.0,2595.0,3926.6,offwind-ac + offwind-dc
+Z1_4,wind_offshore,5441.1,314.4,0.0578,2.0,628.7,2933.2,offwind-ac + offwind-dc
+Z13,wind_offshore,8576.2,381.7,0.0445,2.0,763.4,9718.2,offwind-ac + offwind-dc
+Z5,wind_offshore,2845.2,260.5,0.0916,2.0,521.0,2098.4,offwind-ac + offwind-dc
+Z6,wind_offshore,5711.4,1569.1,0.2747,2.0,3138.2,6222.0,offwind-ac + offwind-dc
+Z3,wind_offshore,637.6,47.1,0.0738,2.0,94.2,744.5,offwind-ac + offwind-dc
+Z2,wind_offshore,61084.3,2827.4,0.0463,2.0,5654.7,6482.7,offwind-ac + offwind-dc
+Z7,wind_offshore,39046.9,758.8,0.0194,2.0,1517.7,2702.2,offwind-ac + offwind-dc
+Z1_1,wind_offshore,143276.6,1567.8,0.0109,2.0,3135.7,4298.2,offwind-ac + offwind-dc
+Z12,wind_offshore,16470.0,1327.6,0.0806,2.0,2655.2,10376.8,offwind-ac + offwind-dc
+Z8,wind_offshore,30155.3,3020.8,0.1002,2.0,6041.5,32838.7,offwind-ac + offwind-dc
+Z15,wind_offshore,11289.4,1677.4,0.1486,2.0,3354.9,9059.8,offwind-ac + offwind-dc
+Z10,wind_offshore,21652.3,4205.2,0.1942,2.0,8410.3,23596.1,offwind-ac + offwind-dc
+Z1_2,wind_offshore_floating,188639.0,59645.4,0.3162,2.0,119290.7,149167.2,offwind-float
+Z1_3,wind_offshore_floating,35567.6,17838.7,0.5015,2.0,35677.4,37897.0,offwind-float
+Z17,wind_offshore_floating,99490.2,41196.6,0.4141,2.0,82393.1,85897.4,offwind-float
+Z9,wind_offshore_floating,19667.3,1302.1,0.0662,2.0,2604.2,5186.6,offwind-float
+Z4,wind_offshore_floating,25113.6,6996.6,0.2786,2.0,13993.1,17788.2,offwind-float
+Z16,wind_offshore_floating,10789.9,38.4,0.0036,2.0,76.8,221.0,offwind-float
+Z1_4,wind_offshore_floating,5441.1,737.0,0.1355,2.0,1474.1,3881.3,offwind-float
+Z13,wind_offshore_floating,8576.2,412.9,0.0481,2.0,825.8,3141.1,offwind-float
+Z5,wind_offshore_floating,2845.2,59.9,0.0211,2.0,119.8,250.1,offwind-float
+Z6,wind_offshore_floating,5711.4,228.7,0.04,2.0,457.4,735.2,offwind-float
+Z3,wind_offshore_floating,637.6,9.8,0.0153,2.0,19.5,52.4,offwind-float
+Z2,wind_offshore_floating,61084.3,44692.5,0.7317,2.0,89385.0,89497.5,offwind-float
+Z7,wind_offshore_floating,39046.9,28203.4,0.7223,2.0,56406.7,57460.1,offwind-float
+Z1_1,wind_offshore_floating,143276.6,92159.3,0.6432,2.0,184318.6,191998.2,offwind-float
+Z12,wind_offshore_floating,16470.0,31.5,0.0019,2.0,63.0,182.4,offwind-float
+Z8,wind_offshore_floating,30155.3,4976.6,0.165,2.0,9953.3,12306.6,offwind-float
+Z15,wind_offshore_floating,11289.4,20.2,0.0018,2.0,40.4,137.0,offwind-float
+Z10,wind_offshore_floating,21652.3,539.0,0.0249,2.0,1078.1,1833.4,offwind-float
+Z7,solar_pv,12435.1,8665.5,0.6969,5.1,44193.9,,solar
+Z6,solar_pv,11830.3,6514.3,0.5507,5.1,33223.1,,solar
+Z5,solar_pv,9796.7,6659.6,0.6798,5.1,33964.1,,solar
+Z3,solar_pv,12685.3,5602.6,0.4417,5.1,28573.3,,solar
+Z2,solar_pv,12255.6,4655.7,0.3799,5.1,23743.9,,solar
+Z1_4,solar_pv,11180.3,2338.6,0.2092,5.1,11927.0,,solar
+Z1_2,solar_pv,2891.3,418.4,0.1447,5.1,2133.6,,solar
+Z1_3,solar_pv,13932.5,2717.5,0.195,5.1,13859.1,,solar
+Z1_1,solar_pv,1361.9,317.9,0.2334,5.1,1621.1,,solar
+Z4,solar_pv,3024.4,472.4,0.1562,5.1,2409.1,,solar
+Z12,solar_pv,18989.5,17323.4,0.9123,5.1,88349.4,,solar
+Z14,solar_pv,4094.8,3687.5,0.9005,5.1,18806.1,,solar
+Z15,solar_pv,3306.8,2850.9,0.8621,5.1,14539.5,,solar
+Z17,solar_pv,16275.8,13976.7,0.8587,5.1,71281.0,,solar
+Z16,solar_pv,10903.1,8835.3,0.8103,5.1,45059.8,,solar
+Z13,solar_pv,24190.7,20428.2,0.8445,5.1,104183.9,,solar
+Z11,solar_pv,17824.8,16947.4,0.9508,5.1,86431.8,,solar
+Z10,solar_pv,6208.7,5966.1,0.9609,5.1,30427.3,,solar
+Z9,solar_pv,20854.7,15612.2,0.7486,5.1,79622.1,,solar
+Z8,solar_pv,15494.1,12784.7,0.8251,5.1,65202.0,,solar

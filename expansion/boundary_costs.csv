@@ -1,0 +1,19 @@
+# Inter-zone reinforcement costs (esm-expand, expansion/DESIGN.md). One row per zonal link with a sourced cost;
+# links without a row take boundaries.default_gbp_per_mw_km x straight-line length x route_factor (config).
+# Source order (user, 2026-12-29): NAO first, then ETYS. Checked: NAO (HC 589, Sep 2026) reports programme
+# totals and repeats Ofgem's EGL1/EGL2 allowances (GBP 2.0bn / 3.4bn, price base unstated = Ofgem 2018/19);
+# it estimates no project costs, and ETYS gives capabilities, not costs. The granular primary source is
+# Ofgem's ASTI Project Assessment decisions, so reference projects below come from those, cross-checked
+# against NAO. Restated to 2024 prices with ONS CPI (2018/19 = mean of 2018 and 2019 = 106.85; 2024 = 133.9).
+#
+# Reference projects (not link rows; they set the default per MW-km):
+#   EGL1 (E2DC, Torness-Hawthorn Pit, 2 GW HVDC, 176 km subsea + 17 km onshore): Ofgem PA GBP 2,001.1m (2018/19)
+#     = GBP 5,184 /MW/km (2018/19) = GBP 6,497 /MW/km (2024). NAO Fig 7: GBP 2.0bn. Agree.
+#     https://www.ofgem.gov.uk/sites/default/files/2024-11/EGL1%20Project%20Assessment%20Decision%20Final.pdf
+#   EGL2 (E4D3, Peterhead-Drax, 2 GW HVDC, 436 km subsea + 70 km onshore): Ofgem PA GBP 3,449.2m (2018/19)
+#     = GBP 3,408 /MW/km (2018/19) = GBP 4,271 /MW/km (2024). NAO Fig 7: GBP 3.4bn. Agree.
+#     https://www.ofgem.gov.uk/sites/default/files/2024-08/EGL2_PA_Decision_Final.pdf
+#   Default (subsea HVDC): mean of the two = GBP 5,384 /MW/km (2024). Onshore AC reinforcement has no
+#   comparable MW-and-km figure yet (Bramford-Twinstead GBP 642.1m, 2024/25, lacks a boundary MW uplift), so
+#   AC links take the same default for now: likely too high for onshore uprating. Flagged in DESIGN.md.
+link,gbp_per_mw,lifetime,source

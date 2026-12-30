@@ -1,0 +1,54 @@
+# esm-expand config, phase E1: CP30 FFR 2030 base, perfect foresight over 2030 and 2035 (expansion/DESIGN.md).
+# Paths are relative to this file. Money in 2024 prices.
+periods: [2030, 2035]
+discount_rate: 0.035          # HM Treasury Green Book social discount rate (real), years 0-30
+price_year: 2024
+costs: costs.csv
+boundary_costs: boundary_costs.csv
+potentials: potentials.csv    # PyPSA-Eur land eligibility with JNCC sites (esm.expansion.potentials)
+potentials_column: p_nom_max_mw_without_protected   # offshore: protected-site layer off (see DESIGN.md §8); null = PyPSA-Eur default
+demand_scale: {}              # per-period demand multipliers; 2035 demand from the FES 2035 build later
+solver: gurobi
+solver_options: {Method: 2, Crossover: 0, BarConvTol: 1.0e-6, Threads: 16}
+
+zone_carriers: [AC]
+generators:
+  wind_offshore: {carrier: wind_offshore, profile_from: [wind_offshore]}
+  wind_offshore_floating: {carrier: wind_offshore_floating, profile_from: [wind_offshore]}   # fixed-bottom profile as proxy
+  wind_onshore: {carrier: wind_onshore, profile_from: [wind_onshore]}
+  solar_pv: {carrier: solar_pv, profile_from: [solar_pv]}
+  ocgt: {carrier: OCGT, marginal_cost_from: [OCGT, CCGT]}
+  ccgt_h2: {carrier: H2_CCGT, marginal_cost_from: [CCGT]}      # placeholder fuel cost until H2 prices are wired
+storage:
+  battery: {}
+  laes: {}                    # LDES placeholder (technology-data), until the LDES compilation
+  acaes: {}
+
+boundary_capability:          # existing boundary ratings from ETYS for the first period
+  file: ../build/PyPSA-GB/data/network/etys2024_cp30_boundary_capability.csv
+  pathway: HT
+  derate: {B6: 1.0}           # vanilla: ETYS at face value; calibrated: observed operational limit / capability
+  links:
+    B6: [Z7-Z6, WHVDC, Z7-Z2, Z9-Z3]
+boundaries:
+  extendable: true
+  link_carriers: [AC, DC]
+  default_gbp_per_mw_km: 5384
+  route_factor: 1.2
+  lifetime: 40
+
+policy:
+  arm: carbon                 # carbon | share | both | cap (overridden by --policy)
+  not_generation: [load_shedding, EU_import]
+  carbon_price:
+    gbp_per_t: {2030: 120, 2035: 150}     # PLACEHOLDER: to be sourced (DESNZ carbon value / UK ETS projection)
+    embedded_gbp_per_t: 0                 # carbon price already in the build's marginal costs: to check
+  clean_share:
+    max_unabated: 0.05                    # CP30: at least 95% of GB generation from clean sources
+    unabated_carriers: [CCGT, OCGT, coal, oil, CHP]
+  co2_cap: {tonnes: {}}
+  capacity_margin:
+    enabled: true
+    margin: 0.0                           # PLACEHOLDER: de-rated margin over ACS peak, to be sourced
+    derating: {CCGT: 0.9, OCGT: 0.95, nuclear: 0.8, biomass: 0.85, wind_offshore: 0.08, wind_onshore: 0.08,
+               solar_pv: 0.02, "battery discharger": 0.2}   # PLACEHOLDER: Capacity Market de-rating factors

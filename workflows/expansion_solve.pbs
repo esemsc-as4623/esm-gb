@@ -1,0 +1,48 @@
+#!/bin/bash
+
+#PBS -N pypsa_gb_expansion_solve
+#PBS -l select=1:ncpus=16:mem=64gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+
+# Capacity expansion, phase E1: esm-expand (perfect foresight, multi-period) on a network that
+# expansion_build.pbs built (expansion/DESIGN.md). One job runs the policy arms in EXPANSION_ARMS one after
+# another, each into runs/<id>/outputs/<scenario>_<arm>/ (expanded.nc, capacities.csv, summary.json, log.txt).
+#
+# Variables (qsub -v):
+#   EXPANSION_SCENARIO  build scenario to expand (default Expansion_2030_CP30FFR_vanilla)
+#   EXPANSION_NETWORK   path to its built .nc (default: newest runs/*/outputs/<scenario>/<scenario>.nc)
+#   EXPANSION_CONFIG    esm-expand config (default expansion/e1_cp30_2030.yaml)
+#   EXPANSION_ARMS      policy arms (default "carbon share both")
+#   EXPANSION_SNAPSHOTS first N hours of each period only, for a pipeline test (default: full year)
+#   EXPANSION_BUILD_ONLY=1  prepare and write prepared.nc without solving
+#
+# Pipeline test first (48 h, one arm), then the full year:
+#   qsub -v EXPANSION_SNAPSHOTS=48,EXPANSION_ARMS=carbon workflows/expansion_solve.pbs
+#   qsub workflows/expansion_solve.pbs
+# Uses the model environment only, but takes the model lock like every pypsa-gb job.
+
+export PYPSA_GB_STUDIES=esm-gb
+source "$PBS_O_WORKDIR/workflows/common.sh"
+esm_init pypsa-gb
+
+cd "$ESM_ROOT"
+scenario="${EXPANSION_SCENARIO:-Expansion_2030_CP30FFR_vanilla}"
+config="${EXPANSION_CONFIG:-expansion/e1_cp30_2030.yaml}"
+network="${EXPANSION_NETWORK:-$(ls -t "$ESM_RUNS_DIR"/*/outputs/"$scenario"/"$scenario".nc 2>/dev/null | head -1)}"
+[[ -f "$network" ]] || { echo "!! no built network for $scenario: run workflows/expansion_build.pbs first" >&2; exit 1; }
+echo ">> expanding $network with $config"
+
+extra=()
+[[ -n "${EXPANSION_SNAPSHOTS:-}" ]] && extra+=(--snapshots "$EXPANSION_SNAPSHOTS")
+[[ "${EXPANSION_BUILD_ONLY:-0}" == 1 ]] && extra+=(--build-only)
+
+status=0
+for arm in ${EXPANSION_ARMS:-carbon share both}; do
+	out="$ESM_RUN_DIR/outputs/${scenario}_${arm}"
+	echo ">> arm $arm -> $out"
+	PYTHONPATH="$ESM_ROOT/src" python -m esm.expansion "$network" --config "$config" --out "$out" \
+		--policy "$arm" "${extra[@]}" || { echo "!! arm $arm failed"; status=1; }
+	ESM_COLLECTED+=("${scenario}_${arm}")
+done
+exit $status
