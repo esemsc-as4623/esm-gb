@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:17:28 +0000
+Subject: [PATCH] DUKES coordinates: Tummel at Tummel Bridge, not beside
+ Glenlee
+
+DUKES 5.11 gives Tummel (34 MW, SSE) the grid reference 261249, 580838, about
+600 m from Glenlee in Galloway and 180 km south of the station. Use the REPD
+location of Tummel Bridge Power Station (276354, 759013), so Tummel lands in
+its own zone.
+---
+ data/generators/dukes_power_station_coordinates.csv | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/data/generators/dukes_power_station_coordinates.csv b/data/generators/dukes_power_station_coordinates.csv
+index 5e1dfdb..b0ae7f6 100644
+--- a/data/generators/dukes_power_station_coordinates.csv
++++ b/data/generators/dukes_power_station_coordinates.csv
+@@ -1097,7 +1097,7 @@ Burghfield,466926.0,166323.0,Fossil Fuel,50.0,SSE Group,England,South East,dukes
+ Chickerell,364051.0,80933.0,Fossil Fuel,50.0,SSE Group,England,South West,dukes_5.11,2025-12-18
+ Keadby 2,482347.0,411709.0,Fossil Fuel,840.0,SSE Group,England,East Midlands,dukes_5.11,2025-12-18
+ Rannoch,265618.9,758237.4,Hydro,45.0,SSE Group,Scotland,Scotland,dukes_5.11,2025-12-18
+-Tummel,261249.2,580838.5,Hydro,34.0,SSE Group,Scotland,Scotland,dukes_5.11,2025-12-18
++Tummel,276354.0,759013.0,Hydro,34.0,SSE Group,Scotland,Scotland,dukes_5.11,2025-12-18
+ Cladach Dam,219715.0,595201.0,Hydro,0.22,SSE Group,Scotland,Scotland,dukes_5.11,2025-12-18
+ Pitlochry Power Station - A,293515.0,757730.0,Hydro,15.0,SSE Group,Scotland,Scotland,dukes_5.11,2025-12-18
+ "Morar Power Station - A,C",168582.0,792663.6,Hydro,0.75,SSE Group,Scotland,Scotland,dukes_5.11,2025-12-18
