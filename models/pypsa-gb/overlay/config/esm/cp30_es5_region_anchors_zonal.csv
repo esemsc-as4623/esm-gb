@@ -1,0 +1,9 @@
+cp30_region,bus,source,etys_bus
+North Scotland,Z1_4,"CP30 ES5 region; ETYS 400 kV geographic anchor selected for deterministic FES-proxy allocation | zonal: the zone of this CP30 region (by its bus's GSP polygon) nearest ETYS anchor BEAU4-, 58 km",BEAU4-
+South Scotland,Z5,"CP30 ES5 region; ETYS 400 kV geographic anchor selected for deterministic FES-proxy allocation | zonal: the zone of this CP30 region (by its bus's GSP polygon) nearest ETYS anchor TORN4-, 91 km",TORN4-
+North England,Z7,"CP30 ES5 region; ETYS 400 kV geographic anchor selected for deterministic FES-proxy allocation | zonal: the zone of this CP30 region (by its bus's GSP polygon) nearest ETYS anchor HARK41, 50 km",HARK41
+East England,Z12,"CP30 ES5 region; ETYS 400 kV geographic anchor selected for deterministic FES-proxy allocation | zonal: the zone of this CP30 region (by its bus's GSP polygon) nearest ETYS anchor BICF41, 88 km",BICF41
+Midlands,Z11,"CP30 ES5 region; ETYS 400 kV geographic anchor selected for deterministic FES-proxy allocation | zonal: the zone of this CP30 region (by its bus's GSP polygon) nearest ETYS anchor RUGE41, 27 km",RUGE41
+South East,Z14,"CP30 ES5 region; ETYS 400 kV geographic anchor selected for deterministic FES-proxy allocation | zonal: the zone of this CP30 region (by its bus's GSP polygon) nearest ETYS anchor BARK41, 19 km",BARK41
+South West,Z17,"CP30 ES5 region; ETYS 400 kV geographic anchor selected for deterministic FES-proxy allocation | zonal: the zone of this CP30 region (by its bus's GSP polygon) nearest ETYS anchor MELK41, 124 km",MELK41
+Wales,Z9,"CP30 ES5 region; ETYS 400 kV geographic anchor selected for deterministic FES-proxy allocation | zonal: the zone of this CP30 region (by its bus's GSP polygon) nearest ETYS anchor BODE41, 36 km",BODE41

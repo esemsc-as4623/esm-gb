@@ -32,7 +32,14 @@ echo ">> ${#scenarios[@]} builds: $list"
 snakemake --config scenario="$list" --cores "$ESM_NCPUS" --show-failed-logs --keep-going -- "${targets[@]}" \
 	|| echo "!! at least one build failed; see above (the others are collected)"
 
+missing=()
 for s in "${scenarios[@]}"; do
 	esm_collect_outputs "$s"
-	[[ -f "resources/network/${s}.nc" ]] && cp -p "resources/network/${s}.nc" "$ESM_RUN_DIR/outputs/$s/"
+	if [[ -f "resources/network/${s}.nc" ]]; then
+		cp -p "resources/network/${s}.nc" "$ESM_RUN_DIR/outputs/$s/"
+	else
+		missing+=("$s")
+	fi
 done
+# The run fails (run.json status) when any requested network was not built, so a partial build cannot pass for ok
+[[ ${#missing[@]} -eq 0 ]] || { echo "!! not built: ${missing[*]}" >&2; exit 1; }

@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 20:20:33 +0000
+Subject: [PATCH] Zonal network: CP30 regions project WGS84 bus coordinates,
+ and sites whose pre-assigned bus is not in the network are placed by
+ coordinates
+
+regions_of_xy took every point as OSGB36 metres; zonal buses are still lon/lat when renewables, thermal
+and storage are regionalised, so every bus snapped to the GSP polygon nearest the grid origin, silently.
+map_sites_to_buses kept pre-assigned buses that the network lacks (the CP30 station schedules name ETYS
+buses), leaving generators on buses that do not exist on a zonal network.
+---
+ scripts/CP30/spatial_allocation.py | 11 ++++++++++-
+ scripts/utilities/spatial_utils.py |  7 +++++++
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/CP30/spatial_allocation.py b/scripts/CP30/spatial_allocation.py
+index 4e7ccbf..9252e8f 100644
+--- a/scripts/CP30/spatial_allocation.py
++++ b/scripts/CP30/spatial_allocation.py
+@@ -209,7 +209,8 @@ def load_gsp_region_map(polygon_file, group_region_file):
+ 
+ 
+ def regions_of_xy(x, y, polygons, group_region) -> pd.DataFrame:
+-    """CP30 ES5 region of points in OSGB36 metres: the GSP polygon each falls in, else the nearest.
++    """CP30 ES5 region of points in OSGB36 metres (WGS84 degrees are projected): the GSP polygon each falls in,
++    else the nearest.
+ 
+     Returns a frame on the index of ``x`` with ``cp30_region``, ``gsp_group``
+     and ``distance_m`` (0 inside a polygon). Points without coordinates get NaN.
+@@ -223,6 +224,14 @@ def regions_of_xy(x, y, polygons, group_region) -> pd.DataFrame:
+     ok = x.notna() & y.notna()
+     if not ok.any():
+         return out
++    if float(x[ok].abs().max()) <= 180.0 and float(y[ok].abs().max()) <= 90.0:
++        # WGS84 degrees (the zonal network keeps lon/lat): project to OSGB36 metres, or every point would
++        # snap to the polygon nearest the origin of the British grid.
++        from pyproj import Transformer
++        ex, ny = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True).transform(
++            x[ok].to_numpy(), y[ok].to_numpy())
++        x, y = x.copy(), y.copy()
++        x[ok], y[ok] = ex, ny
+     points = gpd.GeoDataFrame({"_row": x.index[ok]}, geometry=gpd.points_from_xy(x[ok], y[ok]), crs="EPSG:27700")
+     joined = gpd.sjoin_nearest(points, polygons[["GSPGroup", "geometry"]].to_crs("EPSG:27700"), how="left",
+                                distance_col="distance_m")
+diff --git a/scripts/utilities/spatial_utils.py b/scripts/utilities/spatial_utils.py
+index abf802c..7dab3bb 100644
+--- a/scripts/utilities/spatial_utils.py
++++ b/scripts/utilities/spatial_utils.py
+@@ -768,6 +768,13 @@ def map_sites_to_buses(
+         existing_buses = sites_df['bus'].copy()
+         # Count pre-assigned buses
+         pre_assigned_mask = existing_buses.notna() & (existing_buses != '') & (existing_buses != 'None')
++        # A pre-assigned bus of another network (an ETYS bus name on a zonal or reduced network, e.g. the CP30
++        # station schedules) cannot be kept: such sites are placed by their coordinates like unassigned ones.
++        foreign = pre_assigned_mask & ~existing_buses.astype(str).isin(set(network.buses.index))
++        if foreign.any():
++            logger.info(f"Placing {int(foreign.sum())} sites by coordinates: their pre-assigned buses are not in "
++                        f"this network ({sorted(existing_buses[foreign].astype(str).unique())[:5]}...)")
++            pre_assigned_mask = pre_assigned_mask & ~foreign
+         n_pre_assigned = pre_assigned_mask.sum()
+         if n_pre_assigned > 0:
+             logger.info(f"Preserving {n_pre_assigned} pre-assigned bus mappings")

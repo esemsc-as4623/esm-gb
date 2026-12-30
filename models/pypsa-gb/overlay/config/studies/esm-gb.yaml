@@ -338,7 +338,8 @@ templates:
           gsp_group_region_file: data/network/ETYS/cp30_es5_region_by_gsp_group.csv
           gsp_polygon_file: data/network/GSP/GSP_regions_27700_20250109.geojson
           missing_proxy_policy: anchor_proxy
-          region_anchor_file: data/network/ETYS/cp30_es5_region_anchors.csv
+          # ETYS anchor substations translated to zones of the same CP30 region (overlay; zonal network has no ETYS buses)
+          region_anchor_file: config/esm/cp30_es5_region_anchors_zonal.csv
           region_method: gsp_polygon
         storage_regional_allocation:
           enabled: true

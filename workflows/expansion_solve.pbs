@@ -29,7 +29,7 @@ esm_init pypsa-gb
 cd "$ESM_ROOT"
 scenario="${EXPANSION_SCENARIO:-Expansion_2030_CP30FFR_vanilla}"
 config="${EXPANSION_CONFIG:-expansion/e1_cp30_2030.yaml}"
-network="${EXPANSION_NETWORK:-$(ls -t "$ESM_RUNS_DIR"/*/outputs/"$scenario"/"$scenario".nc 2>/dev/null | head -1)}"
+network="${EXPANSION_NETWORK:-$(ls -t "$ESM_RUNS_DIR"/*/outputs/"$scenario"/"$scenario".nc 2>/dev/null | head -1 || true)}"
 [[ -f "$network" ]] || { echo "!! no built network for $scenario: run workflows/expansion_build.pbs first" >&2; exit 1; }
 echo ">> expanding $network with $config"
 
