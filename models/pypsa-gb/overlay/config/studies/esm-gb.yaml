@@ -317,7 +317,8 @@ templates:
         FES_scenario: Holistic Transition
         brownfield:
           enabled: true
-          offshore_landing_crosswalk: data/network/ETYS/repd_offshore_landing_crosswalk.csv
+          # ETYS landing buses translated to the zone containing them (overlay; zonal network has no ETYS buses)
+          offshore_landing_crosswalk: config/esm/repd_offshore_landing_crosswalk_zonal.csv
           offshore_landing_policy: nearest_bus_fallback
           overshoot_policy: trim_least_mature
           statuses: [Operational, Under Construction, Awaiting Construction]

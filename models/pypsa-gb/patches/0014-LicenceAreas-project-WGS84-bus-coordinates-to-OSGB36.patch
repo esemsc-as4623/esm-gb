@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esm-gb <esm-gb@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 19:07:47 +0000
+Subject: [PATCH] LicenceAreas: project WGS84 bus coordinates to OSGB36 instead
+ of refusing them (zonal network, FES demand-node placement)
+
+---
+ scripts/CP30/spatial_allocation.py | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/CP30/spatial_allocation.py b/scripts/CP30/spatial_allocation.py
+index 599af35..4e7ccbf 100644
+--- a/scripts/CP30/spatial_allocation.py
++++ b/scripts/CP30/spatial_allocation.py
+@@ -141,7 +141,7 @@ class LicenceAreas:
+     placed bus cannot cross the border either. The FES long-range chain's Direct renewables and storage.
+ 
+     Args:
+-        buses: Network buses with ``x``/``y`` in OSGB36 metres.
++        buses: Network buses with ``x``/``y`` in OSGB36 metres (WGS84 degrees are projected).
+     """
+ 
+     def __init__(self, buses: pd.DataFrame, polygon_file=None, group_region_file=DEFAULT_GROUP_REGION_FILE):
+@@ -152,7 +152,11 @@ class LicenceAreas:
+                                                                group_region_file)
+         xy = buses[["x", "y"]].astype(float)
+         if float(xy["x"].max() - xy["x"].min()) <= 1000.0:
+-            raise ValueError("LicenceAreas needs bus x/y in OSGB36 metres")
++            # WGS84 degrees (the zonal network keeps lon/lat until the end of renewables integration):
++            # project to OSGB36 metres rather than refuse
++            ex, ny = Transformer.from_crs("EPSG:4326", "EPSG:27700", always_xy=True).transform(
++                xy["x"].to_numpy(), xy["y"].to_numpy())
++            xy = pd.DataFrame({"x": ex, "y": ny}, index=xy.index)
+         regions = bus_cp30_regions(xy, self.polygons, self.group_region)["cp30_region"].dropna()
+         self.bus_xy = xy.loc[regions.index]
+         self.bus_licence = regions.map(LICENCE_OF_REGION).fillna("NGET")

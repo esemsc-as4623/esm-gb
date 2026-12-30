@@ -48,16 +48,16 @@
 | 46 | Existing boundary ratings | B6 reset to ETYS capability (HT) times derate | Upstream placeholder ratings (22 GW); observed operational limits; ETYS other pathways; all boundaries from ETYS |
 | 47 | Interconnectors (expansion) | Exogenous foreign prices (upstream default) | FES-scaled hourly flows; hybrid; endogenous European model; fixed net import |
 | 48 | Interconnector expansion | Not extendable | Extendable with project costs; NESO cap-and-floor pipeline only |
-| 49 | Potentials method | PyPSA-Eur land eligibility with its default settings | open-TYNDP (no potentials; capacities fixed to PEMMDB); TYNDP 2024 trajectories and offshore hub zone potentials; McKenna et al. 2022; CCC-based constraints; Crown Estate leasing areas; Oxford Smith School; FES regional ceilings |
+| 49 | Potentials method | PyPSA-Eur land eligibility with its default settings | open-TYNDP (no potentials; capacities fixed to PEMMDB); TYNDP 2024 trajectories and offshore hub zone potentials; McKenna et al. 2022 scenicness scenarios (81,000 / 35,000 / 22,000 / 11,000 km² onshore); Vivid Economics for the CCC (215-479 TWh); Crown Estate leasing areas; Oxford Smith School; FES regional ceilings |
 | 50 | Protected sites | JNCC SAC + SPA + marine SAC boundaries | EEA Natura 2000 raster; add Ramsar; add MPAs (MCZs, NCMPAs); add SSSIs and national parks; AONBs; none |
 | 51 | Offshore protected sites | Offshore without the protected-site layer (E1 default) | Strict PyPSA-Eur (protected sites excluded); exclude only seabed-habitat sites; partial density inside sites |
-| 52 | Onshore bound | PyPSA-Eur defaults for now; strict McKenna-based bound later | McKenna CCC-constrained; planning-policy-based (England onshore restrictions); FES regional ceiling; social acceptance distance rules |
+| 52 | Onshore bound | PyPSA-Eur defaults for now; strict McKenna-based bound later | McKenna scenario 3 or 4 (scenicness ≤ 4.67 or ≤ 3.67); Vivid Economics / CCC; planning-policy-based (England onshore restrictions); FES regional ceiling; social acceptance distance rules |
 | 53 | Capacity densities | Onshore 3, offshore 2, solar 5.1 MW/km² | Scholz 2012 values; McKenna 2022 densities; Bosch 2018; GB-specific densities; turbine spacing rules |
 | 54 | Land cover data | CORINE 2006 (PyPSA-Eur archive, 250 m) | CORINE 2018; UKCEH Land Cover Map; LUISA; OS MasterMap |
 | 55 | Bathymetry | GEBCO 2014 | GEBCO 2024; EMODnet bathymetry; Admiralty data |
 | 56 | Offshore regions | British EEZ split by Voronoi cells of zonal buses | Assign to connection zone; Crown Estate leasing zones; TYNDP offshore nodes; nearest coast; separate offshore buses |
 | 57 | Floating offshore | Candidate at DESNZ floating costs, fixed-bottom profile as proxy | Own floating profile; exclude floating; cap floating by depth band or distance |
-| 58 | Renewable profiles for candidates | Capacity-weighted existing profile per zone, national mean where none exists | atlite profiles per zone from the 2013 cutout; PECD; CERRA-based profiles; best-site profiles; resource classes |
+| 58 | Renewable profiles for candidates | Capacity-weighted existing profile per zone, national mean where none exists | atlite profiles per zone from the 2013 cutout; PECD; CERRA-based profiles (Lavidas et al. 2025); ECHOWAVE for wave; best-site profiles; resource classes |
 | 59 | Candidate technologies | Onshore and offshore wind (fixed, floating), solar, OCGT, hydrogen CCGT, battery, LAES, ACAES, boundary reinforcements | Add nuclear, CCS gas, BECCS, tidal stream, wave, pumped hydro, hydrogen storage, iron-air, DSR, electrolysis; remove hydrogen CCGT |
 | 60 | Thermal candidate fuel cost | Taken from the build's own marginal costs | Cost table fuel prices; FES fuel price assumptions; carbon-inclusive DESNZ prices |
 | 61 | Storage representation | Power and energy sized separately (store plus charger and discharger links) | Fixed duration StorageUnit; duration bands; several technologies per zone |

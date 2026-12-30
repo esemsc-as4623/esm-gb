@@ -162,8 +162,15 @@ JNCC SAC + SPA + marine SAC boundaries for protected sites (user's choice over t
 Offshore regions = British EEZ split into Voronoi cells of the zonal buses (PyPSA-Eur method).
 GB totals: onshore wind 412 GW, solar 800 GW, fixed offshore 72 GW (182 GW without protected sites),
 floating 598 GW (658 GW).
-- Onshore and solar are generous: 412 GW at ~28% load factor is ~1,000 TWh, near McKenna et al. 2022's
-  technical potential (1,324 TWh) and 2-5x their CCC-constrained 215-479 TWh. They will rarely bind.
+- Onshore and solar are generous. Onshore eligible area is ~137,000 km2 (412 GW at 3 MW/km2), 1.7x McKenna
+  et al. 2022's technical area for GB onshore wind (81,000 km2, 1,324 TWh, Table 4). Their scenicness
+  quartile scenarios cut it to 35,000 / 22,000 / 11,000 km2 (962 / 586 / 267 TWh). The 215-479 TWh often
+  quoted is the Vivid Economics study for the CCC, which McKenna cite as conservative. The strict bound for
+  later: McKenna scenario 3 or 4 (scenicness <= 4.67 or <= 3.67, Scenic-Or-Not ratings).
+- Offshore: Lavidas et al. 2025 (PyPSA-Eur-MREL) find the climate data's resolution, not the eligibility
+  rules, drives offshore and coastal build: ERA5 (31 km) under-estimates near-shore output, CERRA (5.5 km)
+  changes installed wind by ~50%. In this layer that is the candidate profile (DECISIONS #58), a separate
+  rung from the network ladder.
 - Offshore with protected sites is below CP30 FFR 2030 capacity in five zones (e.g. Z12 East Anglia 2.7 vs
   9.0 GW; Z10 8.4 vs 11.3 GW): the Southern North Sea and Dogger Bank SACs hold consented farms. Default for
   E1: offshore without the protected-site layer (potentials_column); with it as a sensitivity.
