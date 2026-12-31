@@ -629,6 +629,32 @@ Network_2020_N2q_links2020_neso_quarterly_1h:
   inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly]
   description: "Network study 2020 (Zonal, two-stage): 2020 topology, B6 and SSE-SP limits at quarterly medians"
 
+# Time-step ladder of the shared run (N2q, Stage 1 only; workflows/network_zonal.pbs NETWORK_STEPS): the figures'
+# day-ahead sweep comes from the same model as every other figure.
+Network_2020_N2q_links2020_neso_quarterly_2h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly, blocks_2h]
+  description: "Network study 2020 (Zonal): N2q, Stage 1 in 2-hour blocks"
+
+Network_2020_N2q_links2020_neso_quarterly_3h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly, blocks_3h]
+  description: "Network study 2020 (Zonal): N2q, Stage 1 in 3-hour blocks"
+
+Network_2020_N2q_links2020_neso_quarterly_4h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly, blocks_4h]
+  description: "Network study 2020 (Zonal): N2q, Stage 1 in 4-hour blocks"
+
+Network_2020_N2q_links2020_neso_quarterly_6h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly, blocks_6h]
+  description: "Network study 2020 (Zonal): N2q, Stage 1 in 6-hour blocks"
+
+Network_2020_N2q_links2020_neso_quarterly_12h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly, blocks_12h]
+  description: "Network study 2020 (Zonal): N2q, Stage 1 in 12-hour blocks"
+
+Network_2020_N2q_links2020_neso_quarterly_24h:
+  inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_quarterly, blocks_24h]
+  description: "Network study 2020 (Zonal): N2q, Stage 1 in 24-hour blocks"
+
 Network_2020_N2h_links2020_neso_halfhourly_1h:
   inherits: [historical_2020, network_study, year_2020_period, arm_noramp, daily_gas, jrc_efficiency, mel_availability, zonal_links_2020, boundaries_halfhourly]
   description: "Network study 2020 (Zonal, two-stage): 2020 topology, B6 and SSE-SP half-hourly day-ahead limits"

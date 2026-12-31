@@ -19,6 +19,8 @@
 #   qsub -W depend=afterany:<job id> workflows/network_zonal.pbs
 #   qsub -v NETWORK_RUNGS="N1_links2020 N2q_links2020_neso_quarterly" workflows/network_zonal.pbs
 #   qsub -v NETWORK_YEARS=2021,NETWORK_RUNGS="N1_links2020 N2q_links2020_neso_quarterly" workflows/network_zonal.pbs
+# Time-step ladder of the shared run (Stage 1 only at steps other than 1 h; the figures' day-ahead sweep):
+#   qsub -v NETWORK_RUNGS=N2q_links2020_neso_quarterly,NETWORK_STEPS="2 3 4 6 12 24" workflows/network_zonal.pbs
 
 export PYPSA_GB_STUDIES=esm-gb
 source "$PBS_O_WORKDIR/workflows/common.sh"
@@ -31,12 +33,17 @@ cp -p "$MODEL_WORKDIR/data/esm/daily_fuel_prices.source.yaml" "$ESM_RUN_DIR/"
 cd "$MODEL_WORKDIR"
 rungs=(${NETWORK_RUNGS:-N0_placeholder N1_links2020 N2q_links2020_neso_quarterly N2h_links2020_neso_halfhourly})
 years=(${NETWORK_YEARS:-2020})
+steps=(${NETWORK_STEPS:-1})
 scenarios=(); targets=()
 for y in "${years[@]}"; do
 	for r in "${rungs[@]}"; do
-		s="Network_${y}_${r}_1h"; scenarios+=("$s")
-		targets+=("resources/market/${s}_wholesale.nc" "resources/market/${s}_balancing.nc"
-		          "resources/market/${s}_redispatch_summary.csv")
+		for h in "${steps[@]}"; do
+			s="Network_${y}_${r}_${h}h"; scenarios+=("$s")
+			targets+=("resources/market/${s}_wholesale.nc" "resources/market/${s}_wholesale_price.csv")
+			if [ "$h" = 1 ]; then             # the balancing mechanism only at the hourly step
+				targets+=("resources/market/${s}_balancing.nc" "resources/market/${s}_redispatch_summary.csv")
+			fi
+		done
 	done
 done
 list=$(IFS=,; echo "${scenarios[*]}")
