@@ -22,6 +22,9 @@ resources/generators/{scenario}_marginal_costs_breakdown.csv
 resources/generators/{scenario}_generators_summary_by_carrier.csv
 resources/marginal_costs/{scenario}_daily_empirical_mc.csv
 resources/marginal_costs/{scenario}_renewable_empirical_mc.csv
+# BMU -> generator mapping behind the balancing mechanism's ELEXON bids and offers, and its price audit
+resources/generators/{scenario}_bmu_mapping.csv
+resources/market/{scenario}_contract_value_bids.csv
 
 # Two-stage market (market.enabled): wholesale and balancing mechanism
 resources/market/{scenario}_wholesale.nc

@@ -157,6 +157,15 @@ placeholder efficiency, fixed by our patch 0006).
   Importance subsampling fixes this at low cost but "scrambles the order of timesteps", so it applies
   only to models without storage or ramping.
 
+## Observed data: method papers
+
+- **ESPENI (Elexon Sum Plus Embedded Net Imports)**: Wilson, Sharma, Day & Godfrey 2021, "ESPENI: A method
+  to calculate Great Britain's half-hourly electrical demand from publicly available data",
+  arXiv:2006.15717v2, doi:10.48550/arXiv.2006.15717 [V, abstract]. Sums ELEXON's metered transmission
+  generation, NESO's estimates of embedded wind and solar, and interconnector flows into half-hourly GB
+  demand. Upstream's demand input (`observed/catalog.yaml`, id `espeni`); its noise floor is not quantified
+  (see the table above).
+
 ## Not verified
 
 - None outstanding.

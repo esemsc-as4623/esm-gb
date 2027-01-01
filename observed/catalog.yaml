@@ -14,8 +14,10 @@
 sources:
 
   - id: espeni
-    name: ESPENI - Elexon/NESO half-hourly generation and demand, incl. embedded wind and solar
+    name: ESPENI (Elexon Sum Plus Embedded Net Imports) - half-hourly GB demand, incl. embedded wind and solar
     provider: Wilson et al. (Zenodo), from Elexon and NESO data
+    reference: "Wilson, Sharma, Day & Godfrey 2021, ESPENI: A method to calculate Great Britain's half-hourly
+      electrical demand from publicly available data, arXiv:2006.15717v2, doi:10.48550/arXiv.2006.15717"
     url: https://zenodo.org/  # verify exact record for the version used
     variables: [generation by fuel, embedded wind, embedded solar, interconnector flows, demand]
     resolution: 30 min, national

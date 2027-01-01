@@ -31,6 +31,7 @@ esm-score = "esm.validation.score:main"
 esm-periods = "esm.periods.pipeline:main"
 esm-compare = "esm.validation.compare:main"
 esm-dispatch-behaviour = "esm.validation.dispatch_behaviour:main"
+esm-figures = "esm.viz.figures:main"
 esm-tyndp = "esm.references.tyndp:main"
 esm-release = "esm.release:main"
 
