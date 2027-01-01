@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 23:21:40 +0000
+Subject: [PATCH] Storage: skip the site-code pin on networks whose buses name
+ no substation codes (Zonal, Reduced)
+
+---
+ scripts/storage/add_storage.py | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/scripts/storage/add_storage.py b/scripts/storage/add_storage.py
+index 015d3bb..9c17fd1 100644
+--- a/scripts/storage/add_storage.py
++++ b/scripts/storage/add_storage.py
+@@ -914,6 +914,16 @@ def pin_storage_to_site_codes(storage_df: pd.DataFrame, network: pypsa.Network,
+     on_network = result['bus'].isin(network.buses.index)
+     node_load = power[on_network].groupby(result.loc[on_network, 'bus'].map(group)).sum()
+     codes = result['site_code'].fillna('').astype(str).str.upper()
++    # A network whose buses carry no substation codes at all (Zonal, Reduced) cannot pin by code: the rows keep
++    # the bus their coordinates gave them. On a network that does name substations (ETYS) a missing code is
++    # still an error.
++    bus_codes = set(capacity.index.astype(str).str.upper().str[:4])
++    if not (set(codes[codes.ne('')]) & bus_codes):
++        named = int(codes.ne('').sum())
++        if named:
++            log.info(f"  site-code pin skipped: this network names none of the {named} rows' substation codes; "
++                     "they stay on the bus their coordinates gave them")
++        return result
+     for idx in result.index[codes.ne('')]:
+         code = codes.at[idx]
+         at_site = pd.Series(capacity.index.astype(str).str.upper().str[:4] == code, index=capacity.index)

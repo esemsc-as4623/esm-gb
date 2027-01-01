@@ -20,6 +20,7 @@ harmonisation set has been re-run past it.
 | 7 | pending | Formulation choice: D1 (LP) vs D2 (linearised UC) | esm-gb.yaml | network runs, dt sweep, expansion base | owed |
 | 8 | pending | Wind fix: performance factors and embedded accounting | esm-gb.yaml, maybe a patch | every run | owed |
 | 9 | 2026-12-20 | Provenance: the HPC run of 26 Dec records commit 50ce0a8, not in our history | workflows | all runs from unpushed commits | owed: harmonisation runs from a pushed, tagged commit |
+| 10 | 2027-01-02 | Expansion builds: CP30 storage failed on Zonal (site-code pin looked for ETYS substation codes, run 802960); patch 0017 skips the pin where the network names no codes | patch 0017 | CP30 2030 builds (none landed); FES 2035 builds of 802960 unaffected (no site-code rows) | owed: CP30 builds rerun |
 
 ## The harmonisation set (run once #4, #7 and #8 are settled)
 
