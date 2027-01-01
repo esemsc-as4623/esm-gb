@@ -1,0 +1,112 @@
+carrier,station_name,bus,capacity_mw,source
+nuclear,Sizewell B,Z12,1198.0,CP30 nuclear station schedule 2030
+nuclear,Hinkley Point C,Z17,2317.0,CP30 nuclear station schedule 2030
+CCGT,Peterhead,Z2,1180.0,CP30 gas station schedule 2030
+CCGT,Keadby,Z8,735.0,CP30 gas station schedule 2030
+CCGT,Rye House,Z14,715.0,CP30 gas station schedule 2030
+CCGT,Corby Power Station,Z11,407.0,CP30 gas station schedule 2030
+CCGT,Little Barford,Z12,723.0,CP30 gas station schedule 2030
+CCGT,Medway,Z15,755.0,CP30 gas station schedule 2030
+CCGT,Connahs Quay,Z9,1380.0,CP30 gas station schedule 2030
+CCGT,EP SHB LTD,Z8,1365.0,CP30 gas station schedule 2030
+CCGT,Kings Lynn,Z12,395.0,CP30 gas station schedule 2030
+CCGT,Cottam Development Centre,Z10,445.0,CP30 gas station schedule 2030
+CCGT,Didcot B,Z13,1450.0,CP30 gas station schedule 2030
+CCGT,Rocksavage Power Company Ltd,Z9,810.0,CP30 gas station schedule 2030
+CCGT,Enfield,Z14,408.0,CP30 gas station schedule 2030
+CCGT,Sutton Bridge,Z12,850.0,CP30 gas station schedule 2030
+CCGT,Damhead Creek,Z15,805.0,CP30 gas station schedule 2030
+CCGT,Saltend Power Station,Z8,1200.0,CP30 gas station schedule 2030
+CCGT,Seabank Power Ltd,Z13,1234.0,CP30 gas station schedule 2030
+CCGT,Shoreham,Z16,420.0,CP30 gas station schedule 2030
+CCGT,Great Yarmouth,Z12,420.0,CP30 gas station schedule 2030
+CCGT,Blackburn,Z9,60.0,CP30 gas station schedule 2030
+CCGT,Coryton Energy Company Ltd,Z15,800.0,CP30 gas station schedule 2030
+CCGT,Spalding Energy Company Ltd,Z10,950.0,CP30 gas station schedule 2030
+CCGT,VPI,Z8,1268.0,CP30 gas station schedule 2030
+CCGT,Marchwood Power,Z16,898.0,CP30 gas station schedule 2030
+CCGT,EP Langage Ltd,Z17,905.0,CP30 gas station schedule 2030
+CCGT,Severn Power Ltd,Z13,850.0,CP30 gas station schedule 2030
+CCGT,Staythorpe,Z10,1828.0,CP30 gas station schedule 2030
+CCGT,Grain,Z15,1365.0,CP30 gas station schedule 2030
+CCGT,Pembroke,Z13,2199.0,CP30 gas station schedule 2030
+CCGT,West Burton CCGT,Z10,1332.0,CP30 gas station schedule 2030
+CCGT,Carrington Power,Z9,910.0,CP30 gas station schedule 2030
+CCGT,Keadby 2,Z8,840.0,CP30 gas station schedule 2030
+CCGT,Eggborough CCGT,Z8,850.0,CP30 gas station schedule 2030
+OCGT,Killingholme,Z8,600.0,CP30 gas station schedule 2030
+OCGT,Peterborough Power Station,Z11,245.0,CP30 gas station schedule 2030
+OCGT,Derby,Z11,50.0,CP30 gas station schedule 2030
+OCGT,Thornhill,Z8,40.0,CP30 gas station schedule 2030
+OCGT,Burghfield,Z16,50.0,CP30 gas station schedule 2030
+OCGT,Chickerell,Z17,50.0,CP30 gas station schedule 2030
+OCGT,Heartlands,Z11,100.0,CP30 gas station schedule 2030
+OCGT,Cheshire,Z9,60.0,CP30 gas station schedule 2030
+OCGT,Exeter,Z17,50.0,CP30 gas station schedule 2030
+OCGT,Viking,Z7,50.0,CP30 gas station schedule 2030
+OCGT,Croydon,Z14,50.0,CP30 gas station schedule 2030
+OCGT,Hythe,Z16,44.0,CP30 gas station schedule 2030
+OCGT,Grimsby,Z8,20.0,CP30 gas station schedule 2030
+OCGT,Spalding Expansion OCGT,Z10,300.0,CP30 gas station schedule 2030
+gas_engine,Peterborough Power Station PPL2 Gas Engines,Z11,49.0,CP30 gas station schedule 2030
+CHP,Peterhead,Z2,1180.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Keadby,Z8,735.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Rye House,Z14,715.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Corby Power Station,Z11,407.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Little Barford,Z12,723.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Medway,Z15,755.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Connahs Quay,Z9,1380.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,EP SHB LTD,Z8,1365.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Kings Lynn,Z12,395.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Cottam Development Centre,Z10,445.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Didcot B,Z13,1450.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Rocksavage Power Company Ltd,Z9,810.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Enfield,Z14,408.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Sutton Bridge,Z12,850.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Damhead Creek,Z15,805.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Saltend Power Station,Z8,1200.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Seabank Power Ltd,Z13,1234.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Shoreham,Z16,420.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Great Yarmouth,Z12,420.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Blackburn,Z9,60.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Coryton Energy Company Ltd,Z15,800.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Spalding Energy Company Ltd,Z10,950.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,VPI,Z8,1268.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Marchwood Power,Z16,898.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,EP Langage Ltd,Z17,905.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Severn Power Ltd,Z13,850.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Staythorpe,Z10,1828.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Grain,Z15,1365.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Pembroke,Z13,2199.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,West Burton CCGT,Z10,1332.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Carrington Power,Z9,910.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Keadby 2,Z8,840.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+CHP,Eggborough CCGT,Z8,850.0,"CP30 gas station schedule 2030, CCGTs (CHP: mostly gas-fired)"
+biomass,Drax Power Station (biomass units),Z8,1330.0,CP30 biomass station schedule 2030
+biomass,Drax Power Station (biomass units)::DRAX42,Z8,665.0,CP30 biomass station schedule 2030
+biomass,Lynemouth Power Station,Z7,420.0,CP30 biomass station schedule 2030
+biomass,MGT Teesside (Tees Renewable Energy Plant),Z7,299.0,CP30 biomass station schedule 2030
+oil,Baglan Bay GT,Z13,32.3,DUKES 2020 gas-oil plants
+oil,Drax GT,Z8,75.0,DUKES 2020 gas-oil plants
+oil,West Burton GT,Z12,40.0,DUKES 2020 gas-oil plants
+oil,Ballylumford B GT1 & GT2,Z9,116.0,DUKES 2020 gas-oil plants
+oil,Kilroot GT,Z9,143.2,DUKES 2020 gas-oil plants
+oil,Coolkeeragh GT,Z9,53.0,DUKES 2020 gas-oil plants
+oil,Cowes,Z16,140.0,DUKES 2020 gas-oil plants
+oil,Didcot GT,Z13,100.0,DUKES 2020 gas-oil plants
+oil,Little Barford GT,Z12,17.0,DUKES 2020 gas-oil plants
+oil,Keadby GT,Z8,25.0,DUKES 2020 gas-oil plants
+oil,Lerwick,Z1_1,67.0,DUKES 2020 gas-oil plants
+oil,Thatcham,Z16,9.0,DUKES 2020 gas-oil plants
+oil,Arnish,Z1_2,10.0,DUKES 2020 gas-oil plants
+oil,Barra,Z1_2,2.5,DUKES 2020 gas-oil plants
+oil,Bowmore,Z4,6.0,DUKES 2020 gas-oil plants
+oil,Kirkwall,Z1_3,16.0,DUKES 2020 gas-oil plants
+oil,"Loch Carnan, South Uist",Z1_2,11.0,DUKES 2020 gas-oil plants
+oil,Stornoway,Z1_2,23.0,DUKES 2020 gas-oil plants
+oil,Tiree,Z1_4,2.5,DUKES 2020 gas-oil plants
+oil,Indian Queens,Z17,140.0,DUKES 2020 gas-oil plants
+oil,Grain GT,Z16,56.0,DUKES 2020 gas-oil plants
+oil,Grain (OCGT),Z15,50.0,DUKES 2020 gas-oil plants
+oil,Ratcliffe GT,Z12,34.0,DUKES 2020 gas-oil plants
+oil,Taylor's Lane GT,Z14,144.0,DUKES 2020 gas-oil plants

@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: esemsc-as4623 <179732226+esemsc-as4623@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 22:01:02 +0000
+Subject: [PATCH] Thermal integration: declared reference sites place a future
+ build's Direct capacity (fleet.direct_reference_sites)
+
+A future build has no existing plants, so the historical pattern for spreading FES Direct capacity
+within a licence area is empty; on the Zonal network (links, no lines) the bus-degree fallback is
+empty too, and capacity was spread evenly over the area's zones. fleet.direct_reference_sites
+(carrier, bus, capacity_mw) gives the pattern per carrier; the named gas stations still take
+precedence for gas.
+---
+ .../generators/integrate_thermal_generators.py  | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/generators/integrate_thermal_generators.py b/scripts/generators/integrate_thermal_generators.py
+index 8c8a83c..d114686 100644
+--- a/scripts/generators/integrate_thermal_generators.py
++++ b/scripts/generators/integrate_thermal_generators.py
+@@ -2564,11 +2564,26 @@ def main():
+             # the best-connected buses.
+             sources = thermal_data.get('data_source', pd.Series(index=thermal_data.index))
+             gas_sites = thermal_data[sources.eq(GAS_SCHEDULE_SOURCE)]
++            # Declared reference sites per carrier (fleet.direct_reference_sites: carrier, bus, capacity_mw).
++            # A future build has no existing plants, so the historical pattern is empty; on a network of
++            # links (Zonal) the line-degree fallback is empty too and capacity would be spread evenly over
++            # the licence area. The named gas stations, when present, still take precedence for gas.
++            reference_sites = {}
++            reference_file = (scenario_config.get('fleet', {}) or {}).get('direct_reference_sites')
++            if reference_file:
++                reference = pd.read_csv(reference_file)
++                absent = sorted(set(reference['bus']) - set(network.buses.index))
++                if absent:
++                    raise ValueError(f"direct_reference_sites names buses absent from this network: {absent}")
++                reference_sites = {carrier: rows for carrier, rows in reference.groupby('carrier')}
++                logger.info(f"Reference sites from {reference_file}: {sorted(reference_sites)}")
++            if len(gas_sites):
++                reference_sites.update({carrier: gas_sites for carrier in SCHEDULE_GAS_CARRIERS})
+             thermal_data = distribute_fes_generators_spatially(
+                 thermal_data, 
+                 network,
+                 repd_sites=repd_df if len(repd_df) > 0 else None,
+-                reference_sites={carrier: gas_sites for carrier in SCHEDULE_GAS_CARRIERS} if len(gas_sites) else None,
++                reference_sites=reference_sites or None,
+             )
+             stage_times['2.5. Spatial distribution'] = time.time() - stage_start_spatial
+         

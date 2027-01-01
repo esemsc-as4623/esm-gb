@@ -313,6 +313,9 @@ templates:
     # CP30's own plant assumptions (inputs). Left out: the ETYS-only network pieces (offshore landing buses,
     # line ratings, reinforcement components, secured boundary capability) and the market's CP30-fitted knobs.
     fleet:
+      # Direct (transmission) thermal capacity within each licence area weighted by the named 2030 fleet of the
+      # same carrier (patch 0016; the zonal network gives upstream no other pattern for a future build)
+      direct_reference_sites: config/esm/direct_reference_sites_zonal.csv
       spatial_proxy:
         FES_scenario: Holistic Transition
         brownfield:
@@ -322,12 +325,15 @@ templates:
           offshore_landing_policy: nearest_bus_fallback
           overshoot_policy: trim_least_mature
           statuses: [Operational, Under Construction, Awaiting Construction]
-        biomass_station_schedule: data/market/CP30/biomass_station_schedule_2030.csv
-        ccs_biomass_station_schedule: data/market/CP30/ccs_biomass_station_schedule_2030.csv
+        # Upstream's CP30 station schedules with each ETYS bus mapped to the zone containing the plant (overlay,
+        # models/pypsa-gb/build_zonal_schedules.py; upstream rejects schedule buses absent from the network).
+        # The CfD schedule has no bus column (placed at the nearest bus) and is upstream's own.
+        biomass_station_schedule: config/esm/cp30_biomass_station_schedule_2030_zonal.csv
+        ccs_biomass_station_schedule: config/esm/cp30_ccs_biomass_station_schedule_2030_zonal.csv
         cfd_station_schedule: data/market/CP30/cfd_station_schedule_2030.csv
-        gas_station_schedule: data/market/CP30/gas_station_schedule_2030.csv
-        nuclear_station_schedule: data/market/CP30/nuclear_station_schedule_2030.csv
-        committed_overlay: data/market/CP30/committed_overlay_2030.csv
+        gas_station_schedule: config/esm/cp30_gas_station_schedule_2030_zonal.csv
+        nuclear_station_schedule: config/esm/cp30_nuclear_station_schedule_2030_zonal.csv
+        committed_overlay: config/esm/cp30_committed_overlay_2030_zonal.csv
         committed_overlay_carve_out:
           CCS Gas:
             cp30_line: gas
@@ -363,6 +369,8 @@ templates:
     demand_year: 2013
     renewables_year: 2013
     network_model: Zonal
+    fleet:
+      direct_reference_sites: config/esm/direct_reference_sites_zonal.csv      # as expansion_cp30_ffr_2030
     interconnectors:
       pricing:
         hourly_shape_year: 2019
