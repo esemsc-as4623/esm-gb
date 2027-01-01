@@ -344,6 +344,7 @@ _K = np.cos(np.radians(55))                      # lon scaling for an equal-area
 
 # location errors in the model's input data, fixed upstream; runs made before the patch carry the old place
 LOCATION_FIXES = {"Tummel": (56.7064, -4.0212)}        # patch 0013: DUKES put it beside Glenlee
+BMU_LOCATION_FIXES = {"FDUNT-1": (52.52, -1.79)}       # Fort Dunlop, Birmingham: the crosswalk puts it at Fawley
 
 
 def _assets():
@@ -355,7 +356,8 @@ def _assets():
 @__import__("functools").cache
 def _assets_once():
     """Model assets (2020 fleet) with location, capacity, 2020 model energy, group and BMU status; the observed
-    2020 energy of the matched BMUs per group; and BMUs that generated in 2020 with no model counterpart."""
+    2020 energy of the matched BMUs per group; and BMUs that generated in 2020 with no model counterpart (no
+    lat/lon where the location is unknown)."""
     import xarray as xr
     ds = xr.open_dataset(ASSET_NC)
     g = pd.DataFrame({k: ds[f"generators_{k}"].to_series() for k in ("carrier", "p_nom", "lat", "lon", "bus")})
@@ -431,11 +433,17 @@ def _assets_once():
         cols = [b for b in a.at[k, "bmus"].split(",") if b in hh]
         a.at[k, "bm_peak_mw"] = hh[cols].sum(axis=1).max()
     cw = pd.read_csv(ROOT / "build/PyPSA-GB/data/generators/power_station_dictionary_bmu_crosswalk.csv")
+    cw["national_grid_bmu_id"] = cw.national_grid_bmu_id.fillna(cw.bmu_id.str.replace(r"^[TEM]_", "", regex=True))
     cw = cw.dropna(subset=["latitude"]).drop_duplicates("national_grid_bmu_id").set_index("national_grid_bmu_id")
-    miss = [b for b in e.index[e.gt(0.01)] if b not in used and b in cw.index and fuel.get(b) not in (None, "OTHER")]
-    missing = pd.DataFrame({"lat": cw.loc[miss, "latitude"], "lon": cw.loc[miss, "longitude"],
-                            "fuel": [fuel[b] for b in miss], "plant_type": cw.loc[miss, "plant_type"].values,
+    miss = [b for b in e.index[e.gt(0.01)] if b not in used and fuel.get(b) not in (None, "OTHER")]
+    cw = cw.reindex(miss)
+    plant_type = cw.plant_type.fillna({"TMNCW-1": "onshore", "SWBKW-1": "onshore"})      # not in the crosswalk
+    missing = pd.DataFrame({"lat": cw.latitude.values, "lon": cw.longitude.values,
+                            "fuel": [fuel[b] for b in miss], "plant_type": plant_type.values,
                             "peak_gw": peak[miss].values, "twh": e[miss].values}, index=pd.Index(miss, name="bmu"))
+    for b, (lat, lon) in BMU_LOCATION_FIXES.items():
+        if b in missing.index:
+            missing.loc[b, ["lat", "lon"]] = lat, lon
     return a, pd.Series(obs), missing
 
 

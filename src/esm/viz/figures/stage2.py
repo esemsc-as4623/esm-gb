@@ -47,9 +47,16 @@ def _missing_in(missing, title, fuels):
     return m
 
 
+def _scatter_missing(ax, m, step, **kw):
+    """One x per BMU; BMUs at the same coordinates side by side, `step` apart in x units."""
+    g = m.groupby(["lon", "lat"]).lon
+    x = m.lon * _K + (g.cumcount() - (g.transform("size") - 1) / 2) * step
+    ax.scatter(x, m.lat, marker="x", color=INK, zorder=4, **kw)
+
+
 def _asset_table(ax, d, obs_twh, mf, c):
-    """Table in its own axes: rows = with BMU / no BMU / embedded per zone / unmatched BMU. Panels with zonal
-    aggregates carry their key above the header."""
+    """Table in its own axes: rows = with BMU / no BMU / embedded per zone / unmatched BMU /
+    unlocated BMU. Panels with zonal aggregates carry their key above the header."""
     ax.axis("off"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
     if d.zonal.any():
         ax.scatter([0.03], [1.13], s=28, marker="s", facecolor="none", edgecolor=AXIS, lw=0.5, hatch="//////",
@@ -67,8 +74,11 @@ def _asset_table(ax, d, obs_twh, mf, c):
         rows.append(("open", f"{len(nb)} with no BMU", nb.twh.sum(), None))
     if len(z):
         rows.append(("zonal", f"{len(z)} zonal aggregates", z.twh.sum(), None))
+    un, mf = mf[mf.lat.isna()], mf[mf.lat.notna()]
     if len(mf):
         rows.append(("miss", f"{len(mf)} unmatched BMUs", None, mf.twh.sum()))
+    if len(un):
+        rows.append(("unlocated", f"unlocated BMUs\n({', '.join(un.index)})", None, un.twh.sum()))
     f = lambda v: "\u2013" if v is None else f"{v:.1f}"
     for k, (kind, n, tm, to) in enumerate(rows):
         y = 0.66 - k * 0.19
@@ -80,7 +90,7 @@ def _asset_table(ax, d, obs_twh, mf, c):
         elif kind == "zonal":
             ax.scatter([0.03], [y], s=28, marker="s", facecolor="none", edgecolor=AXIS, lw=0.5,
                        hatch="//////", hatchcolor=c, **mk)
-        else:
+        elif kind == "miss":
             ax.scatter([0.03], [y], s=16, marker="x", color=INK, lw=0.8, **mk)
         ax.text(0.08, y, n, **{**kw, "ha": "left", "color": INK})
         for x, v in zip(cols, [tm, to]):
@@ -198,13 +208,13 @@ def fig_assets(out: Path):
     _zone_outlines(ax)
     for t, _, _, c in ASSET_GROUPS:
         draw(ax, a[a.group.eq(t) & ~a.zonal], c, big=True)
-    ax.scatter(missing.lon * _K, missing.lat, s=14, marker="x", color=INK, lw=0.8, zorder=4)
+    _scatter_missing(ax, missing, 0.09, s=14, lw=0.8, clip_on=False)
     tech = [Patch(facecolor=c, edgecolor="none", label=t.replace("\n", " ")) for t, _, _, c in ASSET_GROUPS]
     L = lambda **k: plt.Line2D([], [], ls="", **k)
     other = [L(marker="o", markerfacecolor=INK2, markeredgecolor=INK, markersize=7,
                label="asset with one or more BMUs"),
              L(marker="o", markerfacecolor="white", markeredgecolor=INK2, markersize=7, label="asset with no BMU"),
-             L(marker="x", color=INK, markersize=6, label="BMU with output in 2020,\n but no matched model asset")]
+             L(marker="x", color=INK, markersize=6, label="BMU with output in 2020,\nbut no matched model asset")]
     other += [L(marker="o", markerfacecolor="none", markeredgecolor=INK2, markersize=np.sqrt(_size(mw)),
                 label=f"{mw:,} MW installed capacity") for mw in (100, 500, 1500)]
     ax.legend(handles=tech + other, ncols=3, loc="upper center", frameon=False, fontsize=7.5,
@@ -215,7 +225,7 @@ def fig_assets(out: Path):
         d = a[a.group.eq(t)]
         draw(ax, d, c)
         mf = _missing_in(missing, t, fuels)
-        ax.scatter(mf.lon * _K, mf.lat, s=10, marker="x", color=INK, lw=0.7, zorder=4)
+        _scatter_missing(ax, mf, 0.18, s=10, lw=0.7)
         ax.set_title(t.replace("\n", " "), loc="left", fontsize=10, color=INK, pad=2)
         _asset_table(fig.add_subplot(cell[1]), d, obs[t], mf, c)
     bx = fig.add_subplot(outer[1]); _bmu_bubbles(bx, a, fig)
